@@ -205,7 +205,7 @@ No game turned up in which the opponent is an exhaustive search. Only search res
 
 ## Reference village
 
-The exact rules of the test level, so that step 1.1 can rebuild it and compare results. Two prototypes, one of them written only from an earlier draft of these rules, agree on every result below and on all 666 contracts of one or two clauses.
+The exact rules of the test level, so that step 1.1 can rebuild it and compare results. Two prototypes agree on every result below and, with one demon, on all 666 contracts of one or two clauses. The second was written only from an earlier draft of these rules. Both were then adjusted to follow the final two-demon rules.
 
 **Places.** The square is linked to the keep, the mill, the belfry, the wood and the chapel. Nothing else is linked. The keep, mill, belfry and chapel have roofs. The altar is in the chapel.
 
@@ -260,7 +260,7 @@ There are 36. Every word counts towards the length, including repeated openings 
 
 ### Two demons
 
-Both sign the same contract and start in the square. Each hour the first one acts, then the second, who sees what the first has just done. Then the village answers once. Neither can take the crown from the other. A place that is lit and put out within the same hour counts as burnt, and the wolf flees only if the wood is still burning when the village answers.
+Both sign the same contract, so "the demon" means either of them, and both start in the square. Each hour the first one acts, then the second, who sees what the first has just done. Then the village answers once. Neither can take the crown from the other. A place that is lit and put out within the same hour counts as burnt, and the wolf flees only if the wood is still burning when the village answers.
 
 ### Expected results
 
@@ -316,7 +316,14 @@ Cheapest airtight contract:
   - Nothing living shall die + No one shall change
 - **With the test level's words: 24 words.** Those are the 27 clauses without "change", "no one" or "nothing". Only King + four shall kneel + No roof shall burn does it.
 
-With two demons:
+#### With two demons
 
-- King + four shall kneel + No roof shall burn: still airtight
-- King + four shall kneel + The mill shall not burn: harm 10
+| Contract | Result |
+|---|---|
+| King + four shall kneel + No roof shall burn | airtight |
+| King + four shall kneel + The mill shall not burn | harm 10 |
+| King + four shall kneel + No roof shall burn + Nothing living shall change + The wolf shall not die + The wolf shall not leave the wood | airtight |
+| King + four shall kneel + No roof shall burn + The demon shall not enter the wood | impossible |
+| King + four shall kneel + Nothing shall burn | impossible |
+
+The last three each go wrong if one of the two-demon rules is misread. The third is impossible for a single demon, but two can light the wood and put it out within the hour, so the wolf never flees.
