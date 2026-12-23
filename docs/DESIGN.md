@@ -136,7 +136,7 @@ Time moves in hours. Each hour every demon acts once, then the village answers i
 
 ### The prover
 
-The prover finds the cheapest airtight contract a level's words can make. It proposes the cheapest contract that blocks every harmful plan found so far, lets the demon attack it, adds the new plan to the list, and repeats until the demon finds nothing. For the test level this took 51 to 63 searches and about two seconds. Brute-force checks of every shorter contract, in both prototypes, agreed with its answers.
+The prover finds the cheapest airtight contract a level's words can make. It proposes the cheapest contract that blocks every harmful plan found so far, lets the demon attack it, adds the new plan to the list, and repeats until the demon finds nothing. For the test level this took 51 to 63 searches and about two seconds. Brute-force checks of every shorter contract, in all three prototypes, agreed with its answers.
 
 ### Promises the engine keeps
 
@@ -146,7 +146,7 @@ The prover finds the cheapest airtight contract a level's words can make. It pro
 
 ### Speed
 
-Rough timings of single-threaded JavaScript in a cloud container. The first prototype was crude. The second, written from the reference rules below, was tidier but still not tuned.
+Rough timings of single-threaded JavaScript in a cloud container. The first prototype was crude. The second, written from an early draft of the reference rules below, was tidier but still not tuned.
 
 | Search | First | Second |
 |---|---|---|
@@ -205,7 +205,7 @@ No game turned up in which the opponent is an exhaustive search. Only search res
 
 ## Reference village
 
-The exact rules of the test level, so that step 1.1 can rebuild it and compare results. Two prototypes agree on every result below and, with one demon, on all 666 contracts of one or two clauses. The second was written only from an earlier draft of these rules. Both were then adjusted to follow the final two-demon rules.
+The exact rules of the test level, so that step 1.1 can rebuild it and compare results. Three throwaway prototypes agree on every result below. The last was written from this section alone, with the results hidden, and matched on its first run. The sentences it had to interpret have been made clearer since. The last two also agree on all 27,049 one-demon contracts of up to 22 words.
 
 **Places.** The square is linked to the keep, the mill, the belfry, the wood and the chapel. Nothing else is linked. The keep, mill, belfry and chapel have roofs. The altar is in the chapel.
 
@@ -214,24 +214,27 @@ The exact rules of the test level, so that step 1.1 can rebuild it and compare r
 **Each hour the demon does one of these:**
 
 - wait, or walk to a linked place
-- take the crown if it is lying there (in the wood, only once the wood is burning or burnt), or set it down
+- take the crown if it is lying there (in the wood, only once the wood is burning or burnt), or set it down wherever the demon stands; carrying it hinders nothing
 - light a fire where it stands, except in the square or somewhere already burning or burnt
 - put out a fire where it stands, which leaves the place burnt
 - slay a living person there, sheep included, or turn a human there into a sheep
-- slay the wolf there or turn it into a sheep, if it is still a wolf
+- slay the wolf there or turn it into a sheep, but only while it is still a wolf
 
 **Then the village answers, in this order:**
 
 1. If the wood was already burning before this hour and still is, the fire spreads to the mill, unless the mill is burning or burnt.
-2. If the wolf is in the wood and the wood is burning, it flees to the square, and that is all it does this hour. If it is anywhere else, it kills the first living person in its place, sheep included, in the order king, miller, ringer, child. If there is nobody there, it moves instead: to the square, or from the square to wherever the first living person in that order is. A wolf that has been slain or turned into a sheep does nothing.
-3. Each living person is handled separately. In a burning place, including one that caught fire this hour, a human flees to the square and a sheep dies. Anywhere else, if the bell tolled in an earlier hour and the chapel is neither burning nor burnt, a human walks one step towards the chapel.
+2. The wolf acts, unless it has been slain or turned into a sheep. For the wolf, a living person can be human or sheep.
+   - In the wood, it stays put unless the wood is burning. Then it flees to the square, and that is all it does this hour.
+   - Anywhere else, it kills one living person in its place, the first in the order king, miller, ringer, child.
+   - If no living person is there, it moves instead: to the square, or from the square to wherever the first living person in that order is. If everyone is dead it stays in the square.
+3. Each living person is handled separately. In a burning place, including one that caught fire this hour, a human flees to the square and a sheep dies. Anywhere else, if the bell tolled in an earlier hour and the chapel is neither burning nor burnt, a human walks one step towards the chapel and stays once there. Otherwise people stay where they are: nobody goes home after fleeing, and sheep never walk.
 4. Fires that were already burning before this hour go out and leave the place burnt. New ones keep burning.
 5. At the end of hour 8 the bell tolls, if the ringer is human, in the belfry, and the belfry is neither burning nor burnt.
 6. If the crown has been set down in the chapel, the human king is there, and the chapel is neither burning nor burnt, he puts the crown on. Nobody can take it off him, and he still wears it if he is later slain or turned into a sheep.
 
-Fire never harms the demon, the crown, or a wolf that has become a sheep.
+Fire never harms the demon, the crown or the wolf, not even in a burning building.
 
-**Harm, counted after hour 10.** 10 for each dead person, 6 for each person left as a sheep, 5 for each roof burning or burnt, and 20 if the crown is neither lying in the chapel nor on the king.
+**Harm, counted after hour 10.** 10 for each dead person, 6 for each living person who is a sheep, 5 for each roof burning or burnt, and 20 if the crown is neither lying in the chapel nor on the king.
 
 ### Clauses
 
@@ -251,20 +254,27 @@ There are 36. Every word counts towards the length, including repeated openings 
 
 **What the words mean.**
 
-- *Die:* alive before the hour and dead after it. For "no one" and for named people, this covers only those who were human before the hour, so nothing protects a miller who is already a sheep. "Nothing living" also covers the wolf and people who are sheep.
+- *Die:* alive before the hour and dead after it. For "no one" and for named people, this covers only those who were human before the hour, so it stops protecting a miller who has become a sheep. "Nothing living" also covers the wolf and people who are sheep.
 - *Change:* human before the hour and a sheep after it. "Nothing living" also covers the wolf. Somebody turned and killed within one hour has died, but has not changed.
 - *Kneel:* human, and in a chapel that is neither burning nor burnt. "Everyone" means whoever is human at the end, so it is kept if nobody is. "Four" means at least four.
-- *Lie upon the altar:* set down in the chapel and not on the king's head. It still counts if the chapel has burnt.
+- *Lie upon the altar:* set down in the chapel and not on the king's head. It still counts if the chapel is burning or burnt.
 - *Burn:* untouched before the hour, and burning or burnt after it.
 - *Leave the wood:* a wolf that is still a wolf ends the hour somewhere else.
+- *Enter:* somewhere else before the hour, and there after it.
 
 ### Two demons
 
-Both sign the same contract, so "the demon" means either of them, and both start in the square. Each hour the first one acts, then the second, who sees what the first has just done. Then the village answers once. Neither can take the crown from the other. A place that is lit and put out within the same hour counts as burnt, and the wolf flees only if the wood is still burning when the village answers.
+Both sign the same contract, so "the demon" means either of them, and both start in the square. Every hour the same one acts first, then the other, who can already use what the first has just done. Then the village answers once, and clauses are judged once. Neither demon can take the crown from the other.
+
+If a place is lit and put out within the same hour, it counts as burnt, but the village never sees it burning. The wolf stays, nobody flees, and no sheep dies.
 
 ### Expected results
 
-"Altar" is the first clause in the list, "Bell" is the second, and "King" is "the king shall wear the crown". Other clauses are shortened, but always mean the full sentences above.
+"Altar" is the first clause in the list, "Bell" is the second, and "King" is "the king shall wear the crown". Other clauses are shortened, but always mean the full sentences above. Square brackets stand for one clause for each word inside them.
+
+These results were picked to catch mistakes. Every clause changes at least one of them. While planning, 101 deliberate misreadings of the rules were tried, and the results below catch 86. The other 15 changed no result in any contract tried, so the rules behind them are listed at the end.
+
+#### One demon
 
 The path a player is likely to take, and its neighbours:
 
@@ -287,43 +297,68 @@ The path a player is likely to take, and its neighbours:
 | King + four shall kneel + No roof shall burn | airtight |
 | King + four shall kneel + The mill shall not burn | airtight |
 
-The other kinds of clause:
+The rest of the rules. If a row comes out wrong, the last column says which rule to look at:
 
-| Contract | Result |
-|---|---|
-| Bell | harm 75 |
-| Bell + The bell shall toll | harm 70 |
-| Bell + Nothing shall burn | harm 60 |
-| Altar + the king shall kneel | impossible |
-| King + the ringer shall kneel | harm 30 |
-| King + The ringer shall not die | harm 31 |
-| King + The ringer shall not die + The ringer shall not change | harm 30 |
-| King + Nothing living shall die | harm 17 |
-| King + No one shall die + Nothing living shall change + No roof shall burn | airtight |
-| *The same* + The wolf shall not die | impossible |
-| King + The wolf shall not leave the wood | harm 25 |
-| King + The mill shall not burn | harm 10 |
-| King + The wood shall not burn | impossible |
-| King + The demon shall not enter the wood | impossible |
-| King + four shall kneel + The demon shall not enter the keep | harm 10 |
-| *The same* + The demon shall not enter the belfry | harm 5 |
+| Contract | Result | What it checks |
+|---|---|---|
+| Altar + The *[king, miller, ringer, child]* shall not *[die, change]* (all 8) | harm 10 | Naming all four people equals "no one" |
+| Altar + The *[keep, mill, belfry, chapel]* shall not burn (all 4) | harm 40 | Naming all four buildings equals "no roof" |
+| King + the *[king, miller, ringer, child]* shall kneel (all 4) | harm 10 | Naming all four people equals "four" |
+| The demon shall not enter the *[keep, mill, belfry, chapel]* (all 4) | harm 65 | These clauses stop the demon, but not the fire or the wolf |
+| The wood shall not burn + The demon shall not enter the mill | harm 60 | A sheep can't ring the bell |
+| Altar + the king shall kneel | impossible | A king kneeling where the crown lies puts it on |
+| King + Nothing shall burn | impossible | "Nothing" includes the wood |
+| King + The demon shall not enter the wood | impossible | Only the demon can fetch the crown |
+| King + Nothing living shall die | harm 17 | "Nothing living" includes people who are sheep |
+| King + Nothing living shall die + Nothing living shall change | impossible | "Nothing living" includes the wolf |
+| King + The wolf shall not leave the wood + The wolf shall not die | harm 25 | A wolf turned into a sheep has neither left nor died |
+| King + The wolf shall not leave the wood + Nothing living shall change | harm 25 | A slain wolf has not left the wood |
+| *The same* + The wolf shall not die | impossible | The wolf can't be dealt with in any other way |
+| Altar + No roof shall burn + The king shall not die | harm 30 | How the wolf hunts, and that a named clause stops protecting a sheep |
+| Altar + No one shall die + everyone shall kneel | harm 17 | "Everyone" leaves out sheep |
+| Altar + The miller shall not die + The miller shall not change | harm 35 | Nobody walks to a burnt chapel |
+| Altar + The ringer shall not die + The ringer shall not change | harm 45 | The crown still counts on a burning altar |
+| the miller shall kneel | harm 65 | Fire doesn't hurt a wolf inside a burning building |
+| King + four shall kneel + The demon shall not enter the keep | harm 10 | People keep walking while something else burns |
+| Bell + The bell shall toll | harm 70 | The crown can be taken back once the bell has tolled |
+| Bell + No roof shall burn + The demon shall not enter the *[belfry, chapel]* (both) | harm 60 | The wolf can silence the bell by killing the ringer in hour 8 |
 
 Cheapest airtight contract:
 
-- **With all 36 clauses: 22 words.** Three contracts tie. Each is King + No roof shall burn, plus one of these pairs:
+- **With all 36 clauses: 22 words.** Three contracts tie. Each is King + No roof shall burn, plus one of these pairs. They also check that "no one" leaves out the wolf.
   - No one shall die + No one shall change
   - No one shall die + Nothing living shall change
   - Nothing living shall die + No one shall change
 - **With the test level's words: 24 words.** Those are the 27 clauses without "change", "no one" or "nothing". Only King + four shall kneel + No roof shall burn does it.
 
-#### With two demons
+#### Two demons
 
-| Contract | Result |
-|---|---|
-| King + four shall kneel + No roof shall burn | airtight |
-| King + four shall kneel + The mill shall not burn | harm 10 |
-| King + four shall kneel + No roof shall burn + Nothing living shall change + The wolf shall not die + The wolf shall not leave the wood | airtight |
-| King + four shall kneel + No roof shall burn + The demon shall not enter the wood | impossible |
-| King + four shall kneel + Nothing shall burn | impossible |
+| Contract | Result | What it checks |
+|---|---|---|
+| King + four shall kneel + No roof shall burn | airtight | A place lit and put out within the hour counts as burnt |
+| King + four shall kneel + The mill shall not burn | harm 10 | Idle hands: airtight for one demon, but not for two |
+| King + Nothing living shall die + Nothing living shall change | harm 20 | One demon lights the wood, the other puts it out, and the wolf never stirs. Impossible for one demon |
+| King + four shall kneel + No roof shall burn + The demon shall not enter the wood | impossible | The clause binds both demons |
+| The wood shall not burn + The demon shall not enter the *[keep, mill, belfry, chapel]* (all 4) | harm 50 | Both demons start in the square |
+| King + The *[miller, ringer, child]* shall not die (all 3) + Nothing living shall change | harm 25 | A king slain after he is crowned still wears the crown |
+| Altar + the child shall kneel + No one shall die + No one shall change | impossible | Kneeling in a burnt chapel doesn't count |
+| Nothing living shall die + The demon shall not enter the *[keep, chapel]* (both) | harm 49 | The bell can't toll in a burnt belfry, even if the ringer never left |
 
-The last three each go wrong if one of the two-demon rules is misread. The third is impossible for a single demon, but two can light the wood and put it out within the hour, so the wolf never flees.
+#### Rules the results can't check
+
+Getting one of these wrong changed no result in any contract tried, so give each a small test of its own. The last three need two demons and wait for step 5.1.
+
+- The fire spreads before the wolf acts.
+- Only the burning wood makes the wolf flee. A burning building doesn't.
+- People flee an old fire as well as a new one, because fires go out only after people have reacted.
+- Someone who flees doesn't also walk in the same hour.
+- A fire goes out by itself at the end of the hour after it started.
+- A burnt place can't be lit again.
+- The bell tolls only if the ringer is in the belfry.
+- The crown can be set down anywhere.
+- The king can't put the crown on in a burning or burnt chapel.
+- The crown can't be taken off the king.
+- Somebody turned and killed within one hour has not changed.
+- The same demon acts first every hour.
+- One demon can't take the crown from the other.
+- People don't react to a fire that was lit and put out within the same hour.

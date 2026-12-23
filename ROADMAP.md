@@ -42,7 +42,7 @@ Phases 2 and 3 stay cheap only if Phase 1 makes these choices from the start.
 Build the test level from the design document and find out whether the game is fun.
 
 - [ ] **1.1 The engine.** Set up the project, its tests and automatic checks. Build the reference village, its clauses and the exhaustive search. Every event records its cause.
-  *Done when* every one-demon row under "Expected results" in the design document comes out the same, and the same input always gives the same plan.
+  *Done when* every one-demon row under "Expected results" in the design document comes out the same, the rules those rows can't check have their own tests, and the same input always gives the same plan.
 - [ ] **1.2 Contracts and the prover.** Clauses are built from word tiles and turned into sentences with a word count. Add the prover, the explanation of how each clause was kept, and a command-line tool that checks a level.
   *Done when* the prover finds the 22-word and 24-word answers in the design document, and the tool names the two clauses that clash in the impossible contract.
 - [ ] **1.3 The book, plainly drawn.** The village picture, word tiles, sealing, verdict, undo and "watch an ordinary day". The search runs in the background so the page never freezes.
@@ -80,7 +80,7 @@ Build the test level from the design document and find out whether the game is f
 ### Milestone 5: Many Hands
 
 - [ ] **5.1 Several demons, fast enough.** Work through the list of speed fixes in the design document.
-  *Done when* the two-demon results in the design document come out the same, within the speed targets, on a real phone.
+  *Done when* the two-demon results in the design document come out the same, within the speed targets, on a real phone. The two-demon rules those results can't check have their own tests.
 - [ ] **5.2 Many Hands**, with five levels including the finale of the game.
 
 ### Milestone 6: version 1.0
