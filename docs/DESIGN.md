@@ -205,7 +205,7 @@ No game turned up in which the opponent is an exhaustive search. Only search res
 
 ## Reference village
 
-The exact rules of the test level, so that step 1.1 can rebuild it and compare results. Two prototypes, one of them written only from these rules, agree on every result below and on all 666 contracts of one or two clauses.
+The exact rules of the test level, so that step 1.1 can rebuild it and compare results. Two prototypes, one of them written only from an earlier draft of these rules, agree on every result below and on all 666 contracts of one or two clauses.
 
 **Places.** The square is linked to the keep, the mill, the belfry, the wood and the chapel. Nothing else is linked. The keep, mill, belfry and chapel have roofs. The altar is in the chapel.
 
