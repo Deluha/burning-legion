@@ -136,7 +136,7 @@ Time moves in hours. Each hour every demon acts once, then the village answers i
 
 ### The prover
 
-The prover finds the cheapest airtight contract a level's words can make. It proposes the cheapest contract that blocks every harmful plan found so far, lets the demon attack it, adds the new plan to the list, and repeats until the demon finds nothing. For the test level this took 51 to 63 searches and about two seconds. A brute-force check of every shorter contract agreed with its answers.
+The prover finds the cheapest airtight contract a level's words can make. It proposes the cheapest contract that blocks every harmful plan found so far, lets the demon attack it, adds the new plan to the list, and repeats until the demon finds nothing. For the test level this took 51 to 63 searches and about two seconds. Brute-force checks of every shorter contract, in both prototypes, agreed with its answers.
 
 ### Promises the engine keeps
 
@@ -146,14 +146,14 @@ The prover finds the cheapest airtight contract a level's words can make. It pro
 
 ### Speed
 
-Measured with unoptimised, single-threaded JavaScript in a cloud container:
+Rough timings of single-threaded JavaScript in a cloud container. The first prototype was crude. The second, written from the reference rules below, was tidier but still not tuned.
 
-| Search | Situations | Time |
+| Search | First | Second |
 |---|---|---|
-| Test level, no contract at all | 53,000 | 0.25 s |
-| Larger made-up village (10 places, 8 people, 12 hours), no contract | 1,080,000 | 2.4 s |
-| Test level, two demons, airtight contract | 409,000 | 6.0 s |
-| Test level, two demons, looser contract | over 3,000,000 | stopped after 31 s |
+| Test level, no contract at all | 0.25 s | 0.05 s |
+| Larger made-up village (10 places, 8 people, 12 hours, about 1.1 million situations), no contract | 2.4 s | not run |
+| Test level, two demons, the airtight 24-word contract | 6.0 s | 2.5 s |
+| Test level, two demons, the "mill" contract (about 2 million situations) | stopped after 35 s | 8.1 s |
 
 Starting targets are an answer within 1 second on a laptop and 3 seconds on a mid-range phone, with no search larger than 1,000,000 situations. Replace these with real numbers once step 1.5 has measured a phone.
 
@@ -243,6 +243,15 @@ The exact rules of the test level, so that step 1.1 can rebuild it and compare r
 - The wolf shall not leave the wood. / The wolf shall not die.
 - The demon shall not enter the *[keep, mill, belfry, chapel, wood]*.
 
+**Easy to get wrong.** A second version of the village was built from this text alone and matched every result below. These points needed care:
+
+- In one hour the wolf kills, or moves, or flees. It never does two of these.
+- A crown the demon is carrying isn't in any place until the demon sets it down.
+- A crowned king keeps the crown even if he is slain or turned into a sheep. That still counts as wearing it, and it still avoids the 20 harm.
+- A crown on the altar still lies there if the chapel burns.
+- If somebody is turned into a sheep and dies within the same hour, they died but did not "change".
+- A fire that is lit and put out within one hour, which takes two demons, still leaves the place burnt.
+
 **Expected results.** "Altar" is the first clause in the list and "King" is "the king shall wear the crown".
 
 | Contract | Result |
@@ -269,4 +278,7 @@ Cheapest airtight contract:
 - With all 36 clauses: 22 words, and three contracts tie.
 - With the test level's words (no clause containing "change", "no one" or "nothing", which leaves 27): 24 words, and only one contract does it.
 
-With two demons under the same contract, acting one after the other each hour, "King + four shall kneel + No roof shall burn" stays airtight. With "The mill shall not burn" instead, harm is at least 10.
+With two demons under the same contract, acting one after the other each hour:
+
+- King + four shall kneel + No roof shall burn: still airtight
+- King + four shall kneel + The mill shall not burn: harm 10

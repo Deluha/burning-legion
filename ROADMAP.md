@@ -153,7 +153,7 @@ Each wave adds three or four demons and about 40 levels. A wave takes several se
 |---|---|
 | The puzzles are correct but not fun | The stop after step 1.5, before any more content is made |
 | Every level is solved by listing bans | The four level rules, checked automatically. Planning tests showed they work on one level |
-| Several demons are too slow to search | One planning run passed 3 million situations and was stopped after 31 seconds. Step 5.1 has an ordered list of fixes, and those levels can use smaller villages |
+| Several demons are too slow to search | Planning runs with two demons took between 2.5 and 8 seconds, and the target is 1. Step 5.1 has an ordered list of fixes, and those levels can use smaller villages |
 | Phones are slower than the computers we test on | A real phone is measured in step 1.5, and the limits come from that |
 | Changing a rule breaks old contracts | Links and saves record the rules version, and every level is proved again on each change |
 | The art isn't good enough | One level gets its final art in step 1.4, so we find out early |
