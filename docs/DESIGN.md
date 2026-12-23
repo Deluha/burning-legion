@@ -159,7 +159,7 @@ Starting targets are an answer within 1 second on a laptop and 3 seconds on a mi
 
 One demon is comfortably fast. Several demons are not, yet. In order, the fixes are:
 
-1. Check clauses after each demon's move instead of once an hour, so more situations merge.
+1. Check clauses after each demon's move instead of once an hour, so more situations merge. This changes the rules when two things happen to someone within one hour, so settle that rule first and check the expected results again.
 2. Pack each situation into a few integers.
 3. Use smaller villages and shorter pacts for those levels.
 4. Move the inner loop to WebAssembly, only if the first three aren't enough.
