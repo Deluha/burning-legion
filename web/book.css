@@ -97,7 +97,7 @@ button:disabled, button[aria-disabled='true'] { color: var(--faint); background:
 /* The verdict, over the picture. */
 .stage { scroll-margin-top: 0; }
 .verdict { padding: 0.15rem 0 0.35rem; }
-.verdict h2 { outline-offset: 0; }
+.verdict h2 { outline-offset: 0; overflow-wrap: normal; }
 .verdict p { margin: 0.2rem 0; line-height: 1.3; }
 .verdict.airtight { padding: 0.5rem 0.6rem; background: #f8e7b0; border: 3px double #a87c0e; }
 .won { float: right; width: 4.25rem; margin: 0 0 0.25rem 0.5rem; }

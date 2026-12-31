@@ -24,7 +24,7 @@ Write too little and the contract leaks. Write too much and it becomes impossibl
 
 After an airtight contract, the game says whether a shorter one exists. The level file holds the number of words in the cheapest one, and the level checker proves it.
 
-Early levels open with a contract somebody else already wrote. The first thing a new player does is seal it and watch it go wrong. The test level opens with the first contract in the table below. Above the picture stand two or three sentences that say what the demon is wanted for and how it reads a contract. After the first verdict they are gone.
+Early levels open with a contract somebody else already wrote. The first thing a new player does is seal it and watch it go wrong. The test level opens with the first contract in the table below. A few sentences above the picture say what the demon is wanted for, how it reads a contract, and what to do first. After the first verdict they are gone.
 
 ## The test level: The Crown in the Thorns
 
@@ -173,10 +173,11 @@ The finished engine in a container like that, in Chromium, from sealing to the a
 |---|---|
 | Test level, no contract at all | 0.09 s |
 | Test level, the opening contract | 0.09 s |
-| Test level, an impossible contract of three clauses, with the search for the clash | 0.26 s |
+| Test level, a slow impossible contract, with the search for the clauses that clash | 0.4 s |
 | Test level, the airtight 24-word contract | 0.03 s |
 | Test level, two demons, the airtight 24-word contract | 1.6 s |
 | Test level, two demons, the "mill" contract, stopped at the limit of 1,000,000 situations | 2.8 s |
+| Test level, two demons, a slow impossible contract | 4.6 s |
 
 The page `measure.html` runs these same searches on any device and gives the numbers as text to copy. The game doesn't link to it, and it sends nothing anywhere.
 

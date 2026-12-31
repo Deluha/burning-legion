@@ -105,7 +105,7 @@ describe('measuring the search', () => {
     const verdicts = TRIALS.filter(({ demons }) => demons === 1)
       .map((trial) => answer(questionFor(trial, levelData, level), () => {}).verdict);
     expect(verdicts).toEqual(['leaky', 'leaky', 'impossible', 'airtight']);
-    expect(TRIALS.map((trial) => questionFor(trial, levelData, level).village.demons.count)).toEqual([1, 1, 1, 1, 2, 2]);
+    expect(TRIALS.map((trial) => questionFor(trial, levelData, level).village.demons.count)).toEqual([1, 1, 1, 1, 2, 2, 2]);
   });
 
   it('reports the middle and the worst of the times', () => {
@@ -113,11 +113,12 @@ describe('measuring the search', () => {
     expect(median([1, 9, 5, 2])).toBe(3.5);
     const device = { name: ' Test phone ', browser: 'Test browser', cores: undefined };
     const results = [{ trial: TRIALS[0]!, verdict: 'leaky' as const, took: [100, 1234, 200] }];
-    expect(report(device, results, false)).toBe([
+    expect(report(device, results, false, null)).toBe([
       'Phone: Test phone', 'Browser: Test browser', 'Processor cores: unknown', 'Rules version: 1',
       'Empty page: usually 0.20 s, at worst 1.23 s (3 times, leaky)',
     ].join('\n'));
-    expect(report(device, results, true)).toContain('out of sight');
+    expect(report(device, results, true, null)).toContain('out of sight');
+    expect(report(device, [], false, 'The demon broke down.')).toContain('It stopped early. The demon broke down.');
   });
 });
 

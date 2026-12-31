@@ -3,7 +3,7 @@
 *To the Letter* (working title) is a puzzle game about binding demons with contracts. How it works, and why, is in [docs/DESIGN.md](docs/DESIGN.md).
 
 - **Status:** Milestone 1 is under way. The test level can be played in a browser on your own computer, by touch or with only a keyboard. It has its final art, and the demon performs its plan. The page that measures a phone and the workflow that publishes the game are ready.
-- **Next step:** 1.5, which now waits for the **owner**: switch GitHub Pages on (Settings, Pages, Source: GitHub Actions), measure a phone and hold the playtest. [docs/PLAYTEST.md](docs/PLAYTEST.md) says how.
+- **Next step:** 1.5, which now waits for the **owner**: switch GitHub Pages on, measure a phone and hold the playtest. [docs/PLAYTEST.md](docs/PLAYTEST.md) says how.
 
 | Phase | What comes out | Finished when |
 |---|---|---|
@@ -49,7 +49,7 @@ Build the test level from the design document and find out whether the game is f
   *Done when* the level can be finished by touch on a 360-pixel-wide screen, and with only a keyboard on a computer.
 - [x] **1.4 The performance.** The plan plays hour by hour and can be rewound. Margin notes explain each clause. A failed page burns away in green fire. Draw the final art for this one level.
   *Done when* this level looks like the finished game.
-- [ ] **1.5 In front of people.** Publish it with GitHub Pages. Measure the search on a real phone and put the numbers in the design document. **Owner:** watch five people who don't know the game play it, without helping them. [docs/PLAYTEST.md](docs/PLAYTEST.md) says how to do both.
+- [ ] **1.5 In front of people.** Publish it with GitHub Pages. Measure the search on a real phone and put the numbers in the design document. **Owner:** switch Pages on, measure the phone, and watch five people who don't know the game play it, without helping them. [docs/PLAYTEST.md](docs/PLAYTEST.md) says how.
 
 **Stop and decide here.** Carry on only if at least three of the five solve the level, can explain why the demon's first plan was allowed, and ask for another level. If not, rework the wording, the level or the margin notes and test again. Everything after this multiplies whatever this level is.
 

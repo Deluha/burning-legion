@@ -1,5 +1,6 @@
 # Puts the game on GitHub Pages. In the repository's settings, under "Pages", the source has to be
-# "GitHub Actions". Until then the last step fails.
+# "GitHub Actions". Until then the last step fails. Afterwards, run this once by hand: Actions,
+# Publish, Run workflow.
 name: Publish
 
 on:

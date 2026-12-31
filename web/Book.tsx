@@ -200,7 +200,7 @@ export function Book({ data }: { data: LevelData }) {
               <p>{level.brief}</p>
               <p>
                 It will obey every word of its contract, and do all the harm those words still allow.
-                {level.opening.length > 0 && ' Somebody has already written one.'}
+                {level.opening.length > 0 && ' Somebody has already written one. Seal it, and see what the demon does.'}
               </p>
               <button type="button" onClick={amend}>{level.opening.length > 0 ? 'Read the contract' : 'Write the contract'}</button>
             </div>

@@ -22,16 +22,20 @@ const KING = 'When the pact ends, the king shall wear the crown.';
 const FOUR = 'When the pact ends, four shall kneel in the chapel.';
 const ROOFS = 'No roof shall burn.';
 const MILL = 'The mill shall not burn.';
+const MILLER = 'The miller shall not die.';
+const NO_KEEP = 'The demon shall not enter the keep.';
+const NO_CHAPEL = 'The demon shall not enter the chapel.';
 
 /** On the test level. */
 export const TRIALS: readonly Trial[] = [
   { name: 'Empty page', contract: [], demons: 1, times: 5 },
   { name: 'Opening contract', contract: [ALTAR], demons: 1, times: 5 },
-  { name: 'Impossible contract', contract: [ALTAR, ROOFS, FOUR], demons: 1, times: 5 },
+  { name: 'Impossible contract', contract: [MILLER, ALTAR, KING], demons: 1, times: 5 },
   { name: 'Airtight contract', contract: [KING, FOUR, ROOFS], demons: 1, times: 5 },
   { name: 'Two demons, airtight for one', contract: [KING, FOUR, ROOFS], demons: 2, times: 3 },
-  // The longest a search can take, because it stops at its limit.
   { name: 'Two demons, more than the search allows', contract: [KING, FOUR, MILL], demons: 2, times: 3 },
+  // The slowest found so far. After the search, finding the clauses that clash takes many more.
+  { name: 'Two demons, impossible contract', contract: [NO_KEEP, NO_CHAPEL, ALTAR], demons: 2, times: 3 },
 ];
 
 export function questionFor({ contract, demons }: Trial, data: LevelData, level: Level): Question {
@@ -59,7 +63,7 @@ export interface Device {
 }
 
 /** The results as text that can be sent to somebody. */
-export function report({ name, browser, cores }: Device, results: readonly Result[], disturbed: boolean): string {
+export function report({ name, browser, cores }: Device, results: readonly Result[], disturbed: boolean, problem: string | null): string {
   return [
     `Phone: ${name.trim() || 'not said'}`,
     `Browser: ${browser}`,
@@ -67,6 +71,7 @@ export function report({ name, browser, cores }: Device, results: readonly Resul
     `Rules version: ${RULES_VERSION}`,
     ...results.map(({ trial, verdict, took }) =>
       `${trial.name}: usually ${seconds(median(took))}, at worst ${seconds(Math.max(...took))} (${took.length} times, ${verdict})`),
+    ...(problem !== null ? [`It stopped early. ${problem}`] : []),
     ...(disturbed ? ['The page was out of sight for a while, so these numbers may be wrong.'] : []),
   ].join('\n');
 }

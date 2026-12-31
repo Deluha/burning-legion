@@ -43,11 +43,13 @@ function Measure() {
   }, []);
 
   const start = async () => {
+    if (running.current) return;
     running.current = true;
     setResults([]);
     setProblem(null);
-    setCopied('no');
     setDisturbed(false);
+    // Not every browser can keep the screen on.
+    const awake = await navigator.wakeLock?.request('screen').catch(() => null);
     try {
       for (const [i, trial] of TRIALS.entries()) {
         const took: number[] = [];
@@ -65,12 +67,15 @@ function Measure() {
     }
     running.current = false;
     setDoing(null);
+    awake?.release().catch(() => {});
   };
 
   const words = useMemo(
-    () => report({ name, browser: navigator.userAgent, cores: navigator.hardwareConcurrency }, results, disturbed),
-    [name, results, disturbed],
+    () => report({ name, browser: navigator.userAgent, cores: navigator.hardwareConcurrency }, results, disturbed, problem),
+    [name, results, disturbed, problem],
   );
+  // What was copied is out of date as soon as the text changes.
+  useEffect(() => setCopied('no'), [words]);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(words);
@@ -87,24 +92,25 @@ function Measure() {
       <div class="page">
         <p>
           This measures how long the game’s search takes on your device. Leave the page open and the screen on until it
-          is done. Most phones need less than two minutes. Nothing is sent anywhere: at the end you copy the numbers
+          is done. That can take a few minutes on a phone. Nothing is sent anywhere: at the end you copy the numbers
           yourself.
         </p>
         <p>
           <label>Which phone is it?{' '}
             <input type="text" value={name} placeholder="for example Galaxy A15" autocomplete="off" 
-              onInput={({ currentTarget }) => { setName(currentTarget.value); setCopied('no'); }}
+              onInput={({ currentTarget }) => setName(currentTarget.value)}
             />
           </label>
         </p>
-        <button id="start" type="button" aria-disabled={doing !== null} onClick={() => doing === null && start()}>
+        <button id="start" type="button" aria-disabled={doing !== null} onClick={start}>
           {results.length > 0 && doing === null ? 'Measure again' : 'Start measuring'}
         </button>
-        <p role="status">{doing ?? (problem !== null ? `It stopped early. ${problem}` : results.length > 0 ? 'Done.' : '')}</p>
-        {results.length > 0 && (
+        <p role="status">{doing ?? (problem !== null ? `It stopped early. ${problem}` : results.length === 0 ? ''
+            : disturbed ? 'Done, but the page was out of sight for a while. Please measure again.' : 'Done.')}</p>
+        {(results.length > 0 || problem !== null) && (
           <>
             <label for="report">The numbers so far</label>
-            <textarea id="report" ref={text} readOnly rows={14} value={words} />
+            <textarea id="report" ref={text} readOnly rows={16} value={words} />
             <button type="button" onClick={copy}>Copy the numbers</button>
             <p role="status">
               {copied === 'yes' && 'Copied. Paste them into a message.'}
