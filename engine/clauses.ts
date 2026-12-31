@@ -1,5 +1,5 @@
 /**
- * What each clause means. How clauses are worded and what they cost comes with step 1.2.
+ * What each clause means. How clauses are worded and what they cost is in `wording.ts`.
  */
 import {
   BURNING,

@@ -26,6 +26,20 @@ npm run check
 
 That checks the types, the code style and every test. The slowest test only runs on GitHub. To run it too, use `CI=1 npm test`.
 
+## Checking a level
+
+This finds every airtight contract that fits on a level's page, and fails if there is none:
+
+```
+npm run level -- levels/crown-in-the-thorns.json
+```
+
+Add clauses to see what the demon makes of them. It tells the plan and how each clause was kept, or which clauses clash:
+
+```
+npm run level -- levels/crown-in-the-thorns.json "The bell shall toll." "No roof shall burn."
+```
+
 ## Inspiration and licence
 
 The idea is loosely inspired by the Burning Legion of the Warcraft universe. This is an independent project. It isn't affiliated with or endorsed by Blizzard Entertainment, and the game uses none of Blizzard's names, art or lore.

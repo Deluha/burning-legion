@@ -1,14 +1,19 @@
 import { readFileSync } from 'node:fs';
 import {
+  compileLevel,
   compileVillage,
+  listSentences,
   type Clause,
+  type LevelData,
   type Village,
   type VillageData,
 } from '../engine/index.ts';
 
-export const thornsData: VillageData = JSON.parse(
+export const levelData: LevelData = JSON.parse(
   readFileSync(new URL('../levels/crown-in-the-thorns.json', import.meta.url), 'utf8'),
-).village;
+);
+export const thornsData: VillageData = levelData.village;
+export const level = compileLevel(levelData);
 
 export const thorns = compileVillage(thornsData);
 
@@ -56,3 +61,9 @@ export const ALL_CLAUSES: readonly (readonly [sentence: string, clause: Clause])
     (where) => [`The demon shall not enter the ${where}.`, keepOut(where)] as const,
   ),
 ];
+
+/** The most direct words, which the test level leaves out. */
+export const DIRECT_WORDS = ['change', 'no one', 'nothing', 'nothing living'];
+
+/** The sentences for all 36 clauses. */
+export const allSentences = listSentences(thorns, [...level.words, ...DIRECT_WORDS]);

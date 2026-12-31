@@ -12,6 +12,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "typecheck": "tsc -p engine && tsc -p .",
+    "level": "node --experimental-strip-types --disable-warning=ExperimentalWarning tools/check-level.ts",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "devDependencies": {
