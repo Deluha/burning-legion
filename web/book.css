@@ -1,13 +1,27 @@
 /* Brown ink, red headings, gold for victory. Green belongs to the demon. */
+@font-face { font-family: 'EB Garamond'; src: url('./fonts/eb-garamond.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: 'EB Garamond'; src: url('./fonts/eb-garamond-italic.woff2') format('woff2'); font-weight: 400 800; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Uncial Antiqua'; src: url('./fonts/uncial-antiqua.woff2') format('woff2'); font-display: swap; }
+
 :root {
   --paper: #f6ecd4;
   --leaf: #fdf7e8;
   --ink: #3b2614;
   --faint: #6b5137;
+  --rule: #cdbb98;
   --red: #9c1c12;
   --gold: #d9a520;
+  --ochre: #c98b3a;
+  --clay: #b5623c;
+  --slate: #7d8c9b;
+  --blue: #3f5f86;
+  --sand: #e4cf9f;
+  --flame: #e2571e;
   --green: #1f7a2e;
-  font: 1.0625rem/1.45 Georgia, 'Times New Roman', serif;
+  --bright: #58b947;
+  --hand: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --title: 'Uncial Antiqua', Georgia, 'Times New Roman', serif;
+  font: 1.125rem/1.4 var(--hand);
   color: var(--ink);
   background: var(--paper);
   color-scheme: light;
@@ -15,73 +29,198 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; overflow-wrap: break-word; }
-main { max-width: 70rem; margin: 0 auto; padding: 0 0.75rem 3rem; }
-header { text-align: center; }
-.running-title { margin: 0.75rem 0 0; font-style: italic; color: var(--faint); }
+main {
+  max-width: 72rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 0.5rem 2rem;
+}
+/*
+ * Old parchment. It is a layer of its own that never changes, and the pages have lines instead of
+ * shadows, because Safari paints large shadows and gradients again for every small change.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  will-change: transform;
+  background: radial-gradient(ellipse at 50% 45%, var(--paper) 45%, #e3cb94 115%);
+}
+header { padding-top: 0.75rem; text-align: center; }
+.running-title { margin: 0; font-style: italic; color: var(--faint); }
 h1, h2, h3 { color: var(--red); line-height: 1.2; }
-h1 { margin: 0 0 0.75rem; font-size: 1.6rem; }
-h2 { margin: 0 0 0.5rem; font-size: 1.35rem; }
-h3 { margin: 1.25rem 0 0.5rem; font-size: 1.1rem; }
-p { margin: 0.5rem 0; }
+h1, h2 { font-family: var(--title); font-weight: 400; }
+h1 { margin: 0.1rem 0 0.25rem; font-size: 1.55rem; }
+h2 { margin: 0 0 0.4rem; font-size: 1.3rem; }
+h3 { margin: 1.25rem 0 0.4rem; font-size: 1.15rem; }
+p { margin: 0.4rem 0; }
 ol, ul { margin: 0.5rem 0; padding-left: 1.5rem; }
 li { margin: 0.35rem 0; }
+.vine { display: block; width: 100%; max-width: 24rem; margin: 0 auto 0.5rem; }
 
 .pages { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
-.page { padding: 0.75rem; background: var(--leaf); border: 1px solid var(--faint); border-radius: 3px; }
+.page {
+  position: relative;
+  padding: 0.75rem;
+  background: var(--leaf);
+  border: 1px solid var(--faint);
+  border-radius: 3px 5px 4px 6px;
+  outline: 1px solid var(--rule);
+  outline-offset: -5px;
+}
 
 button {
   min-height: 2.75rem;
-  padding: 0.35rem 0.75rem;
+  padding: 0.3rem 0.75rem;
   font: inherit;
   color: var(--ink);
   background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 4px;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px 3px 6px 4px;
   cursor: pointer;
   touch-action: manipulation;
 }
+button:enabled:not([aria-disabled='true']):active { transform: translateY(1px); }
 button[aria-pressed='true'] { color: var(--leaf); background: var(--ink); }
-button:disabled, button[aria-disabled='true'] { color: var(--faint); background: none; border: 2px dashed #b9a585; cursor: default; }
+button:disabled, button[aria-disabled='true'] { color: var(--faint); background: none; border: 1.5px dashed #b9a585; cursor: default; }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.hours { justify-content: space-between; }
-.events { min-height: 6rem; }
-.events p { margin: 0.25rem 0; }
-.gone, .note, .hint { font-style: italic; color: var(--faint); }
-.verdict { margin-bottom: 1.25rem; padding: 0.75rem; border: 3px double var(--red); }
-.verdict h2 { scroll-margin-top: 1rem; }
-#seal { flex: 1; font-weight: bold; color: var(--leaf); background: var(--red); border-color: var(--red); }
-#seal:disabled { color: var(--faint); background: none; border-color: #b9a585; }
+.hint { font-style: italic; color: var(--faint); }
+
+/* The verdict, over the picture. */
+.stage { scroll-margin-top: 0; }
+.verdict { padding: 0.15rem 0 0.35rem; }
+.verdict h2 { outline-offset: 0; }
+.verdict p { margin: 0.2rem 0; line-height: 1.3; }
+.verdict.airtight { padding: 0.5rem 0.6rem; background: #f8e7b0; border: 3px double #a87c0e; }
+.won { float: right; width: 4.25rem; margin: 0 0 0.25rem 0.5rem; }
+
+/* The picture runs to the edges of the page on a phone, so that its names stay readable. */
+.frame { margin: 0.25rem -0.5rem; overflow: hidden; }
+.picture { display: block; width: 100%; max-width: 34rem; height: auto; max-height: max(22rem, 100vh - 19rem); margin: 0 auto; }
+.picture text {
+  font: 600 12.5px var(--hand);
+  fill: var(--ink);
+  text-anchor: middle;
+  stroke: var(--leaf);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.picture .name { font-size: 14px; font-weight: 700; fill: var(--red); }
+.paths path { fill: none; stroke: var(--sand); stroke-width: 11; stroke-linecap: round; }
+.ledge { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.sun { transition: transform 0.7s; }
+.sun circle { fill: var(--gold); stroke: var(--ink); stroke-width: 1.2; }
+.rays, .face { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; }
+.token { transition: transform 0.8s ease-in-out, opacity 0.6s; }
+.token.left { opacity: 0; }
+/* Nobody steps into the place of the dead before the blow has been seen. */
+.deadly .token:not(.left) { transition-delay: 0.5s; }
+.climbs { animation: climb 1s ease-in; }
+.waits .climbs { animation-play-state: paused; }
+@keyframes climb {
+  0% { transform: translate(var(--from-x), var(--from-y)); }
+  35% { transform: translate(var(--from-x), calc(var(--from-y) + 26px)); }
+}
+.grave { animation: appear 0.9s; }
+@keyframes appear { 0%, 50% { opacity: 0; } }
+.blow, .spell { opacity: 0; animation: strike 0.9s; }
+.blow { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
+.spell { fill: var(--bright); fill-opacity: 0.75; stroke: var(--green); stroke-width: 1.5; }
+@keyframes strike { 0%, 100% { opacity: 0; } 25%, 60% { opacity: 1; } }
+
+/*
+ * Only a story that is playing moves, and only a few times a second, like a hand-drawn film. Some
+ * browsers paint the whole picture again for every change, which would drain a phone.
+ */
+.flicker, .bell, .sails { transform-box: fill-box; }
+.flicker { transform-origin: 50% 100%; }
+.lively .flicker { animation: flicker 0.6s infinite alternate steps(2, jump-none); }
+.lively .flicker:nth-child(2n) { animation-direction: alternate-reverse; }
+@keyframes flicker { from { transform: scale(1, 0.92) skewX(-3deg); } to { transform: scale(0.95, 1.08) skewX(3deg); } }
+.sails { transform-origin: 50% 50%; }
+.lively .sails { animation: turn 24s infinite steps(96); }
+@keyframes turn { to { transform: rotate(360deg); } }
+.bell { transform-origin: 50% 0; }
+.tolling .bell { animation: toll 0.55s 4 alternate ease-in-out; }
+@keyframes toll { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+
+.caption { display: grid; margin-top: 0.5rem; }
+.caption > * { grid-area: 1 / 1; min-width: 0; }
+.caption p { margin: 0.1rem 0; line-height: 1.3; }
+.room { visibility: hidden; font-weight: 600; }
+.room p::before { content: attr(data-line); }
+.events .new { font-weight: 600; }
+.events .past, .gone { color: var(--faint); }
+.gone { font-style: italic; }
+.gone:empty { display: none; }
+
+.hours { margin-top: 0.25rem; }
+.hours label { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
+.hours label span { flex: none; min-width: 7rem; font-family: var(--title); color: var(--red); }
+.hours .row { justify-content: space-between; }
+/* As wide as its longest label, or the row would break differently when the label changes. */
+#play { flex: 1 1 7.5rem; min-width: 7.5rem; font-weight: 700; }
+input[type='range'] {
+  flex: 1 1 8rem;
+  min-width: 0;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+input[type='range']::-webkit-slider-thumb { appearance: none; width: 1.4rem; height: 1.4rem; background: var(--red); border: 2px solid var(--ink); border-radius: 4px; transform: rotate(45deg); }
+input[type='range']::-moz-range-thumb { width: 1.2rem; height: 1.2rem; background: var(--red); border: 2px solid var(--ink); border-radius: 4px; transform: rotate(45deg); }
+.stories { margin-top: 0.75rem; }
+summary { min-height: 2.75rem; padding: 0.6rem 0; cursor: pointer; }
 
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 0.25rem 0; text-align: left; border-bottom: 1px solid #cdbb98; }
+th, td { padding: 0.25rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
 th:last-child, td:last-child { width: 4rem; text-align: right; }
+.lost { display: block; color: var(--red); }
+.lost::before { content: '✗ ' / ''; }
+tfoot td { font-weight: 700; }
 
+/* The contract, with the demon's hand in the margin. */
+.clauses li::marker { font-family: var(--title); color: var(--red); }
 .clause { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .clause > span { flex: 1 1 8rem; min-width: 0; }
 .strike { flex: none; }
-.note { margin: 0.1rem 0 0.5rem; }
-.draft { min-height: 2.75rem; padding: 0.5rem; border-bottom: 2px solid var(--ink); font-size: 1.15rem; }
+.noted { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+.note { flex: 1 1 10rem; margin: 0.25rem 0 0.5rem; padding-left: 0.6rem; font-style: italic; font-weight: 500; line-height: 1.3; color: var(--green); border-left: 3px solid var(--green); }
+.hour-of { flex: none; font-size: 1rem; }
+.draft { min-height: 2.75rem; padding: 0.5rem; border-bottom: 1.5px solid var(--ink); font-size: 1.2rem; }
 .tiles { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0 1rem; }
+.tile:enabled { background: linear-gradient(#fbf3df, #efdfb9); box-shadow: 0 1.5px 0 var(--ink); }
+#seal { flex: 1; padding-inline: 0.4rem; font-family: var(--title); font-size: 1.05rem; color: var(--leaf); background: var(--red); border-color: #5e0f09; box-shadow: inset 0 0 0 2px var(--red), inset 0 0 0 3px #e8b9a0; }
+#seal:disabled { color: var(--faint); background: none; border-color: #b9a585; box-shadow: none; }
+.jest { display: block; width: 11rem; max-width: 100%; margin: 1rem auto 0; }
 
-.picture { display: block; width: 100%; max-width: 32rem; height: auto; margin: 0.75rem auto; }
-.picture text { font-size: 15px; fill: var(--ink); }
-.picture .crowd text { font-size: 12px; }
-.picture .name { font-size: 15px; font-weight: bold; text-anchor: middle; }
-.path { stroke: #b9a585; stroke-width: 7; stroke-dasharray: 2 4; }
-.ground { fill: var(--paper); stroke: var(--ink); }
-.burning .ground { stroke-width: 3; }
-.burnt .ground { stroke-dasharray: 5 3; }
-.ink, .soot { fill: none; stroke: var(--ink); stroke-width: 1.5; }
-.soot { stroke-width: 4; }
-.flames { fill: #e2571e; stroke: var(--ink); }
-.figure { fill: var(--ink); stroke: var(--ink); }
-.sheep { fill: var(--leaf); stroke-width: 1.5; }
-.demon { fill: var(--green); }
-.gold { fill: var(--gold); stroke: var(--ink); }
+/* The sealed page, while it lies over the village. Nothing under it stops working. */
+.leaf { position: absolute; inset: 0; height: min(100%, 100vh); overflow: hidden; pointer-events: none; }
+.sheet { position: absolute; inset: 0; padding: 1.5rem; font-size: 1.3rem; text-align: center; background: #f9efd6; outline: 2px solid var(--red); outline-offset: -8px; }
+.sheet-title { margin: 0.5rem 0 1rem; font-family: var(--title); font-size: 1.7rem; color: var(--red); }
+.seal { display: block; width: 7rem; margin: 1.5rem auto; }
+.holds .sheet { animation: set-aside 2.4s forwards; }
+@keyframes set-aside { 0%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-1.5rem); } }
+.holds .seal { animation: stamp 0.45s 0.6s backwards cubic-bezier(0.5, 0, 0.9, 0.6); }
+@keyframes stamp { from { opacity: 0; transform: scale(2.4) rotate(-14deg); } }
+.fire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.char { fill: none; stroke: #23160b; stroke-width: 9; stroke-linejoin: round; }
 
 @media (min-width: 56rem) {
+  main { padding: 0 1.5rem 3rem; }
+  h1 { font-size: 2.2rem; }
   .pages { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .page { padding: 1.25rem; }
   .page:first-child { grid-row: 1 / span 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

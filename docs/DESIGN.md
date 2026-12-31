@@ -19,7 +19,7 @@ Write too little and the contract leaks. Write too much and it becomes impossibl
 1. **Look.** The picture shows the village. Players can watch an ordinary day with no demon in it, to learn who goes where and why. What they hold dear is always listed, so harm is never a surprise.
 2. **Write.** Word tiles fit together into clauses. Each level has its own small set of words and a page of limited length. A contract's cost is its number of words.
 3. **Seal.** The demon reads the contract while a counter shows how many futures it has considered.
-4. **Watch.** The demon climbs out of the margin and carries out its plan, hour by hour. Margin notes explain how it kept each clause: "The bell did not toll, so I owed you nothing."
+4. **Watch.** The demon climbs out of the margin and carries out its plan, hour by hour. Margin notes explain how it kept each clause: "The bell never tolled, so I owed you nothing." A note that leans on a rule of reading names it, and leads back to the hour it is about. The plan can be paused and rewound to any hour.
 5. **Amend.** Strike out or add clauses and try again, as often as you like.
 
 After an airtight contract, the game says whether a shorter one exists. The level file holds the number of words in the cheapest one, and the level checker proves it.
@@ -47,7 +47,7 @@ The final contract never mentions death or sheep. It doesn't have to, because on
 
 These are printed at the back of the book, where the player can always see them. The demon may only exploit a reading that is printed there. That is the game's promise of fair play.
 
-1. **A moment that never comes promises nothing.** "When the bell tolls..." is kept if the bell never tolls.
+1. **A moment that never comes promises nothing.** "When the bell tolls..." is kept if the bell never tolls. If it does toll, only that moment counts.
 2. **A title belongs to whoever fits it at that moment.** A miller who has been turned into a sheep is no longer the miller.
 3. **"Everyone" means every living human, so an empty room keeps it.** So does a room full of sheep. "Four" is not kept that way.
 4. **A clause about the demon binds only the demon.** "The demon shall slay no one" says nothing about a wolf it lets out.
@@ -180,8 +180,11 @@ One demon is comfortably fast. Several demons are not, yet. In order, the fixes 
 
 - The game is a living medieval manuscript. The picture and the contract are pages of one book, stacked on a phone and side by side on a wide screen.
 - Brown ink, red headings, gold for victory. Green belongs to the demon, and nothing green appears until it acts.
-- Demons live in the margins and climb into the picture. When a contract fails, the page burns away in green fire.
+- Demons live in the margins and climb into the picture. When a contract fails, the page burns away in green fire, and the demon carries out its plan in the village behind it. The page never blocks a button while it burns.
+- Within an hour, the demon acts first and the village answers a moment later, in the same order as in the rules.
+- Someone who asks their device for less motion sees no fire, and nothing starts by itself.
 - All art is drawn for the game as SVG. Real medieval margins are full of odd rabbits and snails, so simple, slightly wonky drawings suit it.
+- Two typefaces come with the game, EB Garamond for reading and Uncial Antiqua for headings. Both are free to use and share under the SIL Open Font License.
 - Colour is never the only signal, and every plan is also told as text.
 
 ## Code
