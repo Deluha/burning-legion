@@ -10,8 +10,8 @@ export type How =
   | 'obeyed'
   /** Its moment never came (rule of reading 1). */
   | 'never came'
-  /** Nobody fitted the description any more (rules 2 and 3). */
-  | 'nobody fits'
+  /** Those it would have been about no longer fitted its description (rules 2 and 3). */
+  | 'no longer fits'
   /** It binds only the demon, and the wolf or the fire did the deed (rule 4). */
   | 'someone else'
   /** It wasn't kept. This never happens to a plan the search found. */
@@ -62,13 +62,16 @@ function howKept(
   const end = cells.at(-1)!;
   /** Whether this person is still a living human when the pact ends. */
   const human = (i: number): boolean => end[v.formCell + 2 * i] === WHOLE;
-  /** Whatever ended somebody's time as a human, or the wolf's as a wolf. */
+  /**
+   * Whatever ended somebody's time as a human, or the wolf's as a wolf. Someone turned and killed
+   * within one hour has died but not changed, so that takes both events.
+   */
   const lost = (test: (who: string) => boolean): number[] => {
-    const seen = new Set<string>();
-    return which(({ kind, subject }) => {
-      if ((kind !== 'dies' && kind !== 'becomes a sheep') || !test(subject) || seen.has(subject)) return false;
-      seen.add(subject);
-      return true;
+    const hours = new Map<string, number>();
+    return which(({ kind, subject, hour }) => {
+      if ((kind !== 'dies' && kind !== 'becomes a sheep') || !test(subject)) return false;
+      if (!hours.has(subject)) hours.set(subject, hour);
+      return hours.get(subject) === hour;
     });
   };
   const isPerson = (who: string): boolean => v.personIds.includes(who);
@@ -95,7 +98,7 @@ function howKept(
       return kept('obeyed', which(({ kind }) => kind === 'is crowned'));
     case 'kneel': {
       if (clause.who === 'everyone' && !v.personIds.some((_, i) => human(i))) {
-        return kept('nobody fits', lost(isPerson));
+        return kept('no longer fits', lost(isPerson));
       }
       const { who } = clause;
       const chapel = v.placeIds[v.chapel];
@@ -118,18 +121,18 @@ function howKept(
     case 'spare': {
       const { who, from } = clause;
       if (who === 'wolf') {
-        return wolfGone ? kept('nobody fits', lost((name) => name === 'wolf')) : kept('obeyed');
+        return wolfGone ? kept('no longer fits', lost((name) => name === 'wolf')) : kept('obeyed');
       }
       const person = v.personIds.indexOf(who);
       if (person >= 0) {
-        return human(person) ? kept('obeyed') : kept('nobody fits', lost((name) => name === who));
+        return human(person) ? kept('obeyed') : kept('no longer fits', lost((name) => name === who));
       }
       // A sheep that died was no longer "no one", so show what became of it from the start.
       const deadSheep = from === 'die' && who === 'no one'
         ? v.personIds.filter((_, i) => end[v.formCell + 2 * i] === DEAD)
         : [];
       if (deadSheep.length > 0) {
-        return kept('nobody fits', which(
+        return kept('no longer fits', which(
           ({ kind, subject }) => (kind === 'dies' || kind === 'becomes a sheep') && deadSheep.includes(subject),
         ));
       }
@@ -138,14 +141,14 @@ function howKept(
         living && from === 'die' ? end[v.formCell + 2 * i] !== DEAD : human(i),
       );
       if (someoneLeft || (living && !wolfGone)) return kept('obeyed');
-      return kept('nobody fits', lost((name) => isPerson(name) || (living && name === 'wolf')));
+      return kept('no longer fits', lost((name) => isPerson(name) || (living && name === 'wolf')));
     }
     case 'no fire':
       return kept('obeyed');
     case 'bell tolls':
       return kept('obeyed', which(({ kind }) => kind === 'tolls'));
     case 'wolf stays':
-      return wolfGone ? kept('nobody fits', lost((name) => name === 'wolf')) : kept('obeyed');
+      return wolfGone ? kept('no longer fits', lost((name) => name === 'wolf')) : kept('obeyed');
     case 'keep out': {
       const deeds = which(
         ({ kind, place, by }) =>

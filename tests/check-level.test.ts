@@ -57,7 +57,32 @@ describe('the level checker', () => {
     const { stdout } = run(file, ALTAR, 'No roof shall burn.', 'When the pact ends, everyone shall kneel in the chapel.');
     expect(stdout).toContain('Leaky: the demon can do 40 harm.');
     expect(stdout).toMatch(/Hour \d+: the wolf flees from the wood to the square, because /);
-    expect(stdout).toMatch(/everyone shall kneel in the chapel\.\n {4}Nobody was left who fitted the description: /);
+    expect(stdout).toMatch(/everyone shall kneel in the chapel\.\n {4}The description no longer fitted: /);
+  });
+
+  it('says when a contract is too long for the page', () => {
+    const texts = [ALTAR, FOUR, 'The bell shall toll.', 'The wolf shall not die.'];
+    expect(run(file, ...texts).stdout).toContain('It is too long for the page.');
+    expect(run(file, ALTAR).stdout).not.toContain('too long');
+  });
+
+  it('never calls an unfinished check a proof', () => {
+    const village = { ...levelData.village, demons: { ...levelData.village.demons, count: 2 } };
+    const checked = runOn('two-demons', { village });
+    expect(checked.stdout).toMatch(/Gave up after 1 searches, so nothing is known/);
+    expect(checked.stdout).not.toContain('Proved');
+    expect(checked.status).toBe(1);
+    const tried = runOn('two-demons', { village }, 'The bell shall toll.');
+    expect(tried.stdout).toContain('Too big');
+    expect(tried.status).toBe(1);
+  });
+
+  it('tells two demons apart', () => {
+    const { village } = levelData;
+    const short = { ...village, hours: 4, bell: { ...village.bell, hour: 2 }, demons: { ...village.demons, count: 2 } };
+    const { stdout } = runOn('short-pact', { village: short }, 'The demon shall not enter the mill.');
+    expect(stdout).toMatch(/Hour \d: demon 1 /);
+    expect(stdout).toMatch(/Hour \d: demon 2 /);
   });
 
   it('explains what is wrong with its input', () => {

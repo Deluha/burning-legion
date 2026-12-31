@@ -53,7 +53,11 @@ function checkLevel(level: Level): number {
     for (const contract of fitting.contracts) printContract(contract);
   }
   if (!fitting.complete) {
-    console.log(`Gave up after ${fitting.searches} searches, so there may be more.`);
+    const unknown = fitting.contracts.length > 0 ? 'there may be more' : 'nothing is known';
+    console.log(
+      `Gave up after ${fitting.searches} searches, so ${unknown}. ` +
+        'Either one search was too big, or it took too many.',
+    );
     return 1;
   }
   if (fitting.contracts.length > 0) {
@@ -122,7 +126,7 @@ function tryContract(level: Level, texts: readonly string[]): number {
 const REASONS: Readonly<Record<Kept['how'], string>> = {
   obeyed: 'It was obeyed',
   'never came': 'Its moment never came',
-  'nobody fits': 'Nobody was left who fitted the description',
+  'no longer fits': 'The description no longer fitted',
   'someone else': 'It binds only the demon, and this was not the demon',
   broken: 'It was broken',
 };

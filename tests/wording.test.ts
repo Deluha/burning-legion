@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   compileLevel, compileVillage, contractWords, LevelError, listSentences, nextTiles, readText,
-  readTiles, type LevelData, type Sentence,
+  readTiles, type LevelData, type Sentence, type Village,
 } from '../engine/index.ts';
 import { ALL_CLAUSES, allSentences, altar, DIRECT_WORDS, level, levelData, thorns, thornsData } from './support.ts';
 
@@ -67,6 +67,39 @@ describe('sentences', () => {
     expect(texts).not.toMatch(/wolf|crown|bell|square/i);
     expect(texts).toContain('When the pact ends, one shall kneel in the chapel.');
     expect(texts).not.toMatch(/five/);
+    // The names, the owner, the den and the numbers all come from the village.
+    const other = compileVillage({
+      ...thornsData,
+      places: [
+        { id: 'green', links: ['old barn', 'abbey', 'marsh'] },
+        { id: 'old barn', links: ['green'], burns: true, roof: true },
+        { id: 'abbey', links: ['green'] },
+        { id: 'marsh', links: ['green'] },
+      ],
+      demons: { ...demons, at: 'green' },
+      square: 'green',
+      chapel: 'abbey',
+      people: [{ id: 'cook', at: 'green' }, { id: 'queen', at: 'abbey' }],
+      fireSpreads: [],
+      wolf: { den: 'marsh' },
+      crown: { at: 'marsh', owner: 'queen' },
+      bell: { at: 'abbey', ringer: 'cook', hour: 8 },
+    });
+    const sayings = (v: Village) => listSentences(v).map(({ text }) => text);
+    expect(sayings(other)).toEqual([
+      'When the pact ends, the crown shall lie upon the altar.',
+      'When the bell tolls, the crown shall lie upon the altar.',
+      'When the pact ends, the queen shall wear the crown.',
+      ...['the cook', 'the queen', 'everyone', 'one', 'two'].map((who) => `When the pact ends, ${who} shall kneel in the abbey.`),
+      'The cook shall not die.', 'The queen shall not die.', 'No one shall die.', 'Nothing living shall die.',
+      'The cook shall not change.', 'The queen shall not change.', 'No one shall change.', 'Nothing living shall change.',
+      'Nothing shall burn.', 'No roof shall burn.', 'The old barn shall not burn.',
+      'The bell shall toll.', 'The wolf shall not leave the marsh.', 'The wolf shall not die.',
+      'The demon shall not enter the old barn.', 'The demon shall not enter the abbey.', 'The demon shall not enter the marsh.',
+    ]);
+    const silent = compileVillage({ hours, places, square, chapel, people, demons, harm, crown: thornsData.crown! });
+    expect(sayings(silent).join()).toMatch(/crown/);
+    expect(sayings(silent).join()).not.toMatch(/bell/);
     expect(listSentences(thorns).filter(({ text }) => /square/.test(text))).toEqual([]);
   });
 });
@@ -74,6 +107,8 @@ describe('sentences', () => {
 describe('a level', () => {
   const broken: [string, Partial<Record<keyof LevelData, unknown>>, RegExp][] = [
     ['has a bad id', { id: 'The Crown' }, /id must be/],
+    ['has a space in its id', { id: 'the crown' }, /id must be/],
+    ['has an unfinished id', { id: 'crown-' }, /id must be/],
     ['has no title', { title: ' ' }, /needs a title/],
     ['has no page', { page: undefined }, /page must have room/],
     ['has a page that is too long', { page: 201 }, /page must have room/],
@@ -83,6 +118,23 @@ describe('a level', () => {
     ['has an unknown word', { words: [...levelData.words, 'dragon'] }, /"dragon" fits into no clause/],
     ['has a word nothing goes with', { words: levelData.words.filter((w) => w !== 'toll') }, /"the bell" fits into no clause/],
   ];
+  it('can have a page of any length up to the longest', () => {
+    for (const page of [1, 200]) expect(compileLevel({ ...levelData, page }).page).toBe(page);
+  });
+
+  const { harm, people, places } = thornsData;
+  const villages: [string, object, RegExp][] = [
+    ['misspells a harm', { harm: { death: 10, sheep: 6, roofs: 5, crownLost: 20 } }, /harm for roof/],
+    ['has a harm too many', { harm: { ...harm, wolf: 1 } }, /no harm called "wolf"/],
+    ...[2, 'King', 'mill ', 'old  miller', 'mill.er', ''].map((id): [string, object, RegExp] =>
+      [`calls somebody ${JSON.stringify(id)}`, { people: [...people, { id, at: 'mill' }] }, /can't be used as a name/]),
+    ['answers "false" in words', { places: places.map((p) => ({ ...p, burns: 'false' })) }, /must say true or false/],
+  ];
+  it.each(villages)('is refused if its village %s', (_, change, message) => {
+    const load = () => compileLevel({ ...levelData, village: { ...thornsData, ...change } } as LevelData);
+    expect(load).toThrow(message);
+  });
+
   it.each(broken)('is refused if it %s', (_, change, message) => {
     const load = () => compileLevel({ ...levelData, ...change } as LevelData);
     expect(load).toThrow(LevelError);

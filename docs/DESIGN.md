@@ -136,7 +136,7 @@ If plans still tie, compare them hour by hour. At the first difference, the acti
 - How each clause was kept, with the events that show it. The margin notes are written from this. There are four ways:
   - It was obeyed: what it asks for was done, or what it forbids was left undone.
   - Its moment never came.
-  - Nobody fitted the description any more. The miller became a sheep, the wolf was slain, or "everyone" was nobody.
+  - The description no longer fitted those it would have been about. The miller became a sheep, the wolf was slain, or "everyone" was nobody.
   - Someone else did the deed. The demon never entered the mill, but the fire did.
 - For an impossible contract, the smallest set of clauses that contradict each other. If several are equally small, it reports one of them.
 
@@ -148,7 +148,7 @@ If a proposal is impossible, the prover finds the clauses that clash and never p
 
 ### Words and sentences
 
-A level file lists its word tiles, such as "the king", "shall not" and "burn". The tiles can make the kinds of sentences listed under "Clauses" below and no others, and a level only offers the sentences it has every tile for. Two things follow from the village instead: the names in the sentences, and which numbers can kneel, from one up to the number of people. A tile that fits into no sentence is an error in the level file.
+A level file lists its word tiles, such as "the king", "shall not" and "burn". The tiles can make the kinds of sentences listed under "Clauses" below and no others, and a level only offers the sentences it has every tile for. Two things follow from the village instead: the names in the sentences, and which numbers can kneel, from one up to the number of people, but no more than ten. A tile that fits into no sentence is an error in the level file.
 
 ### Promises the engine keeps
 

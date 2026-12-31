@@ -57,23 +57,23 @@ describe('how a clause was kept', () => {
 
   it('because nobody fitted the description', () => {
     const sheep = alone(turn('child'), slay('child'));
-    expect(how(spare('child', 'die'), sheep)).toEqual(['nobody fits', '1: child becomes a sheep']);
+    expect(how(spare('child', 'die'), sheep)).toEqual(['no longer fits', '1: child becomes a sheep']);
     expect(how(spare('no one', 'die'), sheep)).toEqual([
-      'nobody fits', '1: child becomes a sheep', '2: child dies',
+      'no longer fits', '1: child becomes a sheep', '2: child dies',
     ]);
-    expect(how(spare('child', 'change'), alone(slay('child')))).toEqual(['nobody fits', '1: child dies']);
-    expect(how(wolfStays, alone(walk('wood'), slay('wolf')))).toEqual(['nobody fits', '2: wolf dies']);
+    expect(how(spare('child', 'change'), alone(slay('child')))).toEqual(['no longer fits', '1: child dies']);
+    expect(how(wolfStays, alone(walk('wood'), slay('wolf')))).toEqual(['no longer fits', '2: wolf dies']);
     expect(how(spare('wolf', 'die'), alone(walk('wood'), turn('wolf')))).toEqual([
-      'nobody fits', '2: wolf becomes a sheep',
+      'no longer fits', '2: wolf becomes a sheep',
     ]);
   });
 
   it('because "everyone" leaves out those who are gone', () => {
     const massacre = search(thorns, [altar]).plan!;
     const [kept, ...events] = how(kneel('everyone'), massacre);
-    expect(kept).toBe('nobody fits');
+    expect(kept).toBe('no longer fits');
     expect(events).toHaveLength(4);
-    expect(how(spare('no one', 'change'), massacre)[0]).toBe('nobody fits');
+    expect(how(spare('no one', 'change'), massacre)[0]).toBe('no longer fits');
     expect(how(kneel('everyone'), alone(slay('child')))).toEqual([
       'obeyed', '1: child dies', '10: king walks', '10: miller walks', '10: ringer walks',
     ]);
@@ -98,7 +98,9 @@ describe('how a clause was kept', () => {
   it('counts someone turned and killed within one hour as dead, not changed', () => {
     const plan: Plan = [[turn('child'), slay('child')]];
     expect(how(spare('child', 'die'), plan, twoDemons)).toEqual(['broken']);
-    expect(how(spare('child', 'change'), plan, twoDemons)[0]).toBe('nobody fits');
+    expect(how(spare('child', 'change'), plan, twoDemons)).toEqual([
+      'no longer fits', '1: child becomes a sheep', '1: child dies',
+    ]);
   });
 
   it('never says a plan the search found broke a clause', () => {
