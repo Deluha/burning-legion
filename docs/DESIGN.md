@@ -49,7 +49,7 @@ These are printed at the back of the book, where the player can always see them.
 
 1. **A moment that never comes promises nothing.** "When the bell tolls..." is kept if the bell never tolls.
 2. **A title belongs to whoever fits it at that moment.** A miller who has been turned into a sheep is no longer the miller.
-3. **"Everyone" is kept by an empty room.** "Four" is not.
+3. **"Everyone" means every living human, so an empty room keeps it.** So does a room full of sheep. "Four" is not kept that way.
 4. **A clause about the demon binds only the demon.** "The demon shall slay no one" says nothing about a wolf it lets out.
 5. **If no future keeps every clause, the contract binds nothing.**
 

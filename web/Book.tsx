@@ -38,6 +38,9 @@ export function Book({ data }: { data: LevelData }) {
 
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
+  const sealedAt = useRef(0);
+  const tiles = useRef<HTMLDivElement>(null);
+  const holdStill = useStillness(tiles);
   const refocus = useFocusKeeper();
   const verdict = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -51,7 +54,14 @@ export function Book({ data }: { data: LevelData }) {
     refocus(...focus, '.tile:enabled', '#seal:enabled', '#undo:enabled');
   };
 
-  const seal = (): void => {
+  /** For changes above or among the tiles, which would otherwise move away under a finger. */
+  const changeInPlace = (next: Writing, ...focus: string[]): void => {
+    holdStill();
+    change(next, ...focus);
+  };
+
+  const seal = (event: Event): void => {
+    sealedAt.current = event.timeStamp;
     setReading(0);
     setFailed(false);
     refocus('#stop');
@@ -73,7 +83,9 @@ export function Book({ data }: { data: LevelData }) {
       },
     );
   };
-  const stopReading = (): void => {
+  const stopReading = (event: Event): void => {
+    // The second half of a double tap on "Seal", which was here a moment ago.
+    if (event.timeStamp - sealedAt.current < 500) return;
     stop.current?.();
     setReading(null);
     refocus('#seal:enabled');
@@ -112,7 +124,7 @@ export function Book({ data }: { data: LevelData }) {
             )}
           </div>
           <Picture level={level} now={story.situations[view.hour]!} />
-          <Hours story={story} demons={level.village.demons} hour={view.hour} onHour={(hour) => setView({ ...view, hour })} />
+          <Hours village={level.village} story={story} hour={view.hour} onHour={(hour) => setView({ ...view, hour })} />
 
           <h3>What you hold dear</h3>
           <table>
@@ -148,13 +160,13 @@ export function Book({ data }: { data: LevelData }) {
           <p class="draft" role="status">
             {draft.length > 0 ? `${draft.join(' ')} …` : <span class="hint">Choose a word to begin.</span>}
           </p>
-          <DraftProblem writing={writing} level={level} busy={busy} onWrite={() => change(writeDown(level, writing))} />
-          <div class="tiles" role="group" aria-label="Words">
+          <DraftProblem writing={writing} level={level} busy={busy} onWrite={() => changeInPlace(writeDown(level, writing))} />
+          <div ref={tiles} class="tiles" role="group" aria-label="Words">
             {level.words.map((word) => (
               <button
                 key={word} type="button" class="tile"
                 disabled={busy || !nextTiles(level.sentences, draft).includes(word)}
-                onClick={() => change(addTile(level, writing, word))}
+                onClick={() => changeInPlace(addTile(level, writing, word))}
               >
                 {word}
               </button>
@@ -162,13 +174,13 @@ export function Book({ data }: { data: LevelData }) {
           </div>
 
           <div class="row deeds">
-            <button id="undo" type="button" disabled={busy || past.length === 0} onClick={() => change(undo(writing), '#undo:enabled')}>
+            <button id="undo" type="button" disabled={busy || past.length === 0} onClick={() => changeInPlace(undo(writing), '#undo:enabled')}>
               Undo
             </button>
             {busy ? (
-              <button id="stop" type="button" onClick={stopReading}>Stop</button>
+              <button key="stop" id="stop" type="button" onKeyDown={ignoreHeldKey} onClick={stopReading}>Stop</button>
             ) : (
-              <button id="seal" type="button" disabled={draft.length > 0} onClick={seal}>Seal the contract</button>
+              <button key="seal" id="seal" type="button" onKeyDown={ignoreHeldKey} disabled={draft.length > 0} onClick={seal}>Seal the contract</button>
             )}
           </div>
           {!busy && draft.length > 0 && <p class="hint">Finish the clause or undo it before you seal.</p>}
@@ -260,12 +272,12 @@ function DraftProblem({ level, writing, busy, onWrite }: {
   );
 }
 
-function Hours({ story, demons, hour, onHour }: {
-  story: Story; demons: number; hour: number; onHour: (hour: number) => void;
+function Hours({ village, story, hour, onHour }: {
+  village: Village; story: Story; hour: number; onHour: (hour: number) => void;
 }) {
   const last = story.situations.length - 1;
   const lines = (of: number): string[] =>
-    story.events.filter((event) => event.hour === of).map((event) => sentence(describeEvent(event, demons)));
+    story.events.filter((event) => event.hour === of).map((event) => sentence(describeEvent(event, village.demons)));
   return (
     <>
       <div class="row hours">
@@ -277,7 +289,7 @@ function Hours({ story, demons, hour, onHour }: {
         {hour === 0 ? <p>Press “Later” to see each hour.</p>
           : lines(hour).length === 0 ? <p>Hour {hour}: nothing happens.</p>
           : lines(hour).map((line, i) => <p key={i}>{line}</p>)}
-        <p class="gone">{gone(story.situations[hour]!)}</p>
+        <p class="gone">{gone(village, story.situations[hour]!)}</p>
       </div>
       <details>
         <summary>The whole pact in words</summary>
@@ -290,12 +302,14 @@ function Hours({ story, demons, hour, onHour }: {
 }
 
 /** Those the picture can't show any more. */
-function gone({ people, wolf }: Situation): string {
+function gone(v: Village, { people, wolf, crown }: Situation): string {
+  const owner = v.owner === null ? null : v.personIds[v.owner]!;
   const dead = Object.keys(people).filter((who) => people[who]!.is === 'dead');
   return [
     dead.length > 0 ? `Dead: ${dead.join(', ')}.` : '',
+    owner !== null && crown?.is === 'worn' && dead.includes(owner) ? `The ${owner} still wears the crown.` : '',
     wolf?.is === 'dead' ? 'The wolf is dead.' : wolf?.is === 'sheep' ? 'The wolf is a sheep.' : '',
-  ].join(' ').trim();
+  ].filter((each) => each !== '').join(' ');
 }
 
 function sentence(text: string): string {
@@ -329,6 +343,24 @@ function useFocusKeeper(): (...selectors: string[]) => void {
   return (...selectors) => {
     wanted.current = selectors;
   };
+}
+
+/** Returns a function to call before a change, so that this element stays where it is on the screen. */
+function useStillness(element: { readonly current: HTMLElement | null }): () => void {
+  const before = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (before.current === null || !element.current) return;
+    scrollBy(0, element.current.getBoundingClientRect().top - before.current);
+    before.current = null;
+  });
+  return () => {
+    before.current = byKeyboard ? null : (element.current?.getBoundingClientRect().top ?? null);
+  };
+}
+
+/** Holding Enter would otherwise seal and stop in turn. */
+function ignoreHeldKey(event: KeyboardEvent): void {
+  if (event.repeat && event.key === 'Enter') event.preventDefault();
 }
 
 let byKeyboard = false;

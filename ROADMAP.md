@@ -176,3 +176,4 @@ Each wave adds three or four demons and about 40 levels. A wave takes several se
 | 2026-12-31 | Use TypeScript 6, not 7, for now | The linter that guards the engine's rules doesn't support 7 yet |
 | 2026-12-31 | The level file says how many words its cheapest airtight contract has, and the level checker proves it | Proving it while playing takes about 95 searches, which is slow on a phone and gives the same answer every time |
 | 2026-12-31 | The browser tests are a separate command, `npm run test:browser`, and run in Chromium and WebKit on GitHub | They need a browser to be downloaded, which `npm run check` shouldn't ask of everyone |
+| 2026-12-31 | Rule of reading 3 now says that "everyone" means every living human | The demon already kept it by turning people into sheep, and it may only use readings that are printed. No verdict changes |

@@ -49,8 +49,28 @@ test.describe('on a phone 360 pixels wide', () => {
     await write(page, ALTAR, ROOFS);
     await seal(page, 'Your contract leaks');
     await check();
+    // Someone who needs text twice as large.
+    await page.addStyleTag({ content: ':root { font-size: 212.5% !important; }' });
+    await check();
   });
 });
+
+for (const anchoring of ['auto', 'none']) {
+  test(`the tiles stay under the finger when a clause is finished (scroll anchoring: ${anchoring})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto('/');
+    // Not every browser keeps the page still by itself.
+    await page.addStyleTag({ content: `* { overflow-anchor: ${anchoring} !important; }` });
+    await write(page, ALTAR);
+    await seal(page, 'Your contract leaks');
+    await write(page, ROOFS.slice(0, 2));
+    const top = async () => (await tile(page, 'burn').boundingBox())!.y;
+    const before = await top();
+    await tile(page, 'burn').click();
+    await expect(page.locator('#count')).toHaveText('15 of 26 words');
+    expect(Math.abs((await top()) - before)).toBeLessThan(3);
+  });
+}
 
 test('the level can be finished with only a keyboard', async ({ page }) => {
   await page.goto('/');
@@ -154,10 +174,18 @@ test('the page answers while the demon reads, and the demon can be stopped', asy
   await expect(tile(page, 'the king')).toBeDisabled();
   await button(page, 'Later').click();
   await expect(page.getByText('Hour 1 of 10')).toBeVisible();
+  await page.waitForTimeout(600); // The first half second after sealing doesn't count.
   await button(page, 'Stop').click();
   await expect(page.locator('#reading')).toHaveCount(0);
   await expect(tile(page, 'the king')).toBeEnabled();
   await expect(verdict(page)).toHaveCount(0);
+});
+
+test('pressing "Seal" twice by accident still gives a verdict', async ({ page }) => {
+  await page.goto('/');
+  // Near the left edge, where "Stop" appears.
+  await button(page, 'Seal the contract').dblclick({ position: { x: 20, y: 20 }, delay: 0 });
+  await expect(verdict(page)).toHaveText('Your contract leaks');
 });
 
 test('a demon that breaks down is reported', async ({ page }) => {

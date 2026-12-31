@@ -45,7 +45,7 @@ button:disabled, button[aria-disabled='true'] { color: var(--faint); background:
 :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.hours { justify-content: space-between; flex-wrap: nowrap; }
+.hours { justify-content: space-between; }
 .events { min-height: 6rem; }
 .events p { margin: 0.25rem 0; }
 .gone, .note, .hint { font-style: italic; color: var(--faint); }
@@ -58,7 +58,8 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.25rem 0; text-align: left; border-bottom: 1px solid #cdbb98; }
 th:last-child, td:last-child { width: 4rem; text-align: right; }
 
-.clause { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.clause { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.clause > span { flex: 1 1 8rem; min-width: 0; }
 .strike { flex: none; }
 .note { margin: 0.1rem 0 0.5rem; }
 .draft { min-height: 2.75rem; padding: 0.5rem; border-bottom: 2px solid var(--ink); font-size: 1.15rem; }

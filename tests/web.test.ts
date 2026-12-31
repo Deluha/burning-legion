@@ -94,4 +94,5 @@ it('the village is described by its names', () => {
   const lore = villageLore(thorns);
   expect(lore).toContain('If the wood burns for more than an hour, the fire spreads to the mill.');
   for (const line of lore) expect(line).not.toMatch(/undefined|null|the \d/);
+  expect(lore).toContain('Only a living human can kneel.');
 });

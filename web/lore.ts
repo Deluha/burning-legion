@@ -5,7 +5,7 @@ import type { Power, Village } from '../engine/index.ts';
 export const RULES_OF_READING: readonly (readonly [rule: string, example: string])[] = [
   ['A moment that never comes promises nothing.', '“When the bell tolls…” is kept if the bell never tolls.'],
   ['A title belongs to whoever fits it at that moment.', 'A miller who has been turned into a sheep is no longer the miller.'],
-  ['“Everyone” is kept by an empty room.', '“Four” is not.'],
+  ['“Everyone” means every living human, so an empty room keeps it.', 'So does a room full of sheep. “Four” is not kept that way.'],
   ['A clause about the demon binds only the demon.', '“The demon shall not enter the mill” says nothing about a fire that spreads there.'],
   ['If no future keeps every clause, the contract binds nothing.', 'Then the demon goes free.'],
 ];
@@ -32,17 +32,18 @@ export function villageLore(v: Village): string[] {
     if (thorny) lore.push(`Thorns grow in the ${names[p]}. What lies under them can only be taken once the ${names[p]} has been set on fire.`);
   });
   if (v.owner !== null) {
-    lore.push(`The altar is in the ${chapel}. If the crown is set down there and the ${v.personIds[v.owner]} is there too, the ${v.personIds[v.owner]} puts it on.`);
+    lore.push(`The altar is in the ${chapel}. If the crown is set down there and the ${v.personIds[v.owner]} is there too, the ${v.personIds[v.owner]} puts it on, unless the ${chapel} has burned. Nobody can take it off again, and the ${v.personIds[v.owner]} still wears it as a sheep or when dead.`);
   }
-  lore.push(`People flee from a fire to the ${names[v.square]}. A sheep doesn’t flee, and never walks.`);
+  lore.push(`People flee from a fire to the ${names[v.square]}. A sheep never walks, not even from a fire, and dies in it.`);
+  lore.push('Only a living human can kneel.');
   for (const { from, to } of v.spreads) {
     lore.push(`If the ${names[from]} burns for more than an hour, the fire spreads to the ${names[to]}.`);
   }
   if (v.den !== null) {
-    lore.push(`A wolf lives in the ${names[v.den]} and only a fire there drives it out. Then it hunts, and kills one person an hour.`);
+    lore.push(`A wolf lives in the ${names[v.den]} and only a fire there drives it out. Then it hunts people and sheep alike. Each hour it either kills one where it is or walks towards another.`);
   }
   if (v.bell) {
-    lore.push(`At the end of hour ${v.bell.hour} the ${v.personIds[v.bell.ringer]} tolls the bell in the ${names[v.bell.at]}. Then everyone walks to the ${chapel} to kneel, unless the ${chapel} has burned.`);
+    lore.push(`At the end of hour ${v.bell.hour} the ${v.personIds[v.bell.ringer]} tolls the bell, if still human and in the ${names[v.bell.at]}, and if the ${names[v.bell.at]} hasn’t burned. Then everyone walks to the ${chapel} to kneel, unless the ${chapel} has burned.`);
   }
   return lore;
 }
