@@ -4,8 +4,9 @@ import { compileVillage, search, type Clause, type Sentence, type VillageData } 
 import { answer } from '../web/answer.ts';
 import { heldDear, losses } from '../web/losses.ts';
 import { villageLore } from '../web/lore.ts';
-import { addTile, EMPTY, judgeDraft, strikeOut, undo, writeDown, type Writing } from '../web/writing.ts';
-import { altar, kneel, king, level, noFire, spare, thorns, thornsData } from './support.ts';
+import { median, questionFor, report, TRIALS } from '../web/speed.ts';
+import { addTile, EMPTY, judgeDraft, openPage, strikeOut, undo, writeDown, type Writing } from '../web/writing.ts';
+import { altar, kneel, king, level, levelData, noFire, spare, thorns, thornsData } from './support.ts';
 
 const ALTAR = ['when the pact ends', 'the crown', 'shall', 'lie upon the altar'];
 const KING = ['when the pact ends', 'the king', 'shall', 'wear the crown'];
@@ -21,6 +22,14 @@ describe('writing', () => {
     const page = write(EMPTY, KING, MILL);
     expect(page.draft).toEqual([]);
     expect(texts(page)).toEqual(['When the pact ends, the king shall wear the crown.', 'The mill shall not burn.']);
+  });
+
+  it('starts with what somebody else has written, which can be struck out but not undone', () => {
+    const page = openPage(level);
+    expect(texts(page)).toEqual(['When the pact ends, the crown shall lie upon the altar.']);
+    expect(undo(page)).toBe(page);
+    expect(texts(strikeOut(page, 0))).toEqual([]);
+    expect(texts(undo(strikeOut(page, 0)))).toEqual(texts(page));
   });
 
   it('ignores a tile that does not fit', () => {
@@ -87,6 +96,29 @@ describe('the answer', () => {
     expect(plan).toBeNull();
     expect(clash).toEqual([1, 2]);
     expect(answer({ village: thornsData, clauses: [altar] }, () => {}).clash).toBeNull();
+  });
+});
+
+describe('measuring the search', () => {
+  it('asks what it says it asks', () => {
+    // The searches for two demons are slow, and the design document has their results.
+    const verdicts = TRIALS.filter(({ demons }) => demons === 1)
+      .map((trial) => answer(questionFor(trial, levelData, level), () => {}).verdict);
+    expect(verdicts).toEqual(['leaky', 'leaky', 'impossible', 'airtight']);
+    expect(TRIALS.map((trial) => questionFor(trial, levelData, level).village.demons.count)).toEqual([1, 1, 1, 1, 2, 2, 2]);
+  });
+
+  it('reports the middle and the worst of the times', () => {
+    expect(median([5, 1, 9])).toBe(5);
+    expect(median([1, 9, 5, 2])).toBe(3.5);
+    const device = { name: ' Test phone ', browser: 'Test browser', cores: undefined };
+    const results = [{ trial: TRIALS[0]!, verdict: 'leaky' as const, took: [100, 1234, 200] }];
+    expect(report(device, results, false, null)).toBe([
+      'Phone: Test phone', 'Browser: Test browser', 'Processor cores: unknown', 'Rules version: 1',
+      'Empty page: usually 0.20 s, at worst 1.23 s (3 times, leaky)',
+    ].join('\n'));
+    expect(report(device, results, true, null)).toContain('out of sight');
+    expect(report(device, [], false, 'The demon broke down.')).toContain('It stopped early. The demon broke down.');
   });
 });
 

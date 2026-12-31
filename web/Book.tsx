@@ -12,7 +12,7 @@ import { RULES_OF_READING, villageLore } from './lore.ts';
 import { marginNote } from './margin.ts';
 import { endOfHour, listMoments, type Moment } from './performance.ts';
 import { Picture } from './Picture.tsx';
-import { addTile, EMPTY, judgeDraft, sameContract, strikeOut, undo, writeDown, type Writing } from './writing.ts';
+import { addTile, judgeDraft, openPage, sameContract, strikeOut, undo, writeDown, type Writing } from './writing.ts';
 
 /** A contract the demon has read. */
 interface Sealed {
@@ -39,7 +39,7 @@ export function Book({ data }: { data: LevelData }) {
     return tell(compileVillage(quiet), []);
   }, [data]);
 
-  const [writing, setWriting] = useState<Writing>(EMPTY);
+  const [writing, setWriting] = useState<Writing>(() => openPage(level));
   const [sealed, setSealed] = useState<Sealed | null>(null);
   const [view, setView] = useState<View>({ of: 'ordinary', at: 0, showing: 0 });
   /** Whether the story runs by itself. It waits while the page is burning. */
@@ -169,6 +169,7 @@ export function Book({ data }: { data: LevelData }) {
     stage.current?.querySelector<HTMLElement>('#hour')?.focus({ preventScroll: true });
   };
 
+  /** Takes the player to the contract. */
   const amend = (event: Event): void => {
     amendedAt.current = event.timeStamp;
     const title = document.querySelector<HTMLElement>('#contract-title')!;
@@ -193,7 +194,17 @@ export function Book({ data }: { data: LevelData }) {
               {sealed ? <Verdict level={level} sealed={sealed} /> : <p>Something went wrong while it was reading. Seal the contract again.</p>}
               {amended && <p><em>This was the contract you sealed last. You have changed it since.</em></p>}
             </div>
-          ) : <h2 id="village-title">The village</h2>}
+          ) : (
+            <div key="brief" class="brief">
+              <h2 id="village-title">The village</h2>
+              <p>{level.brief}</p>
+              <p>
+                It will obey every word of its contract, and do all the harm those words still allow.
+                {level.opening.length > 0 && ' Somebody has already written one. Seal it, and see what the demon does.'}
+              </p>
+              <button type="button" onClick={amend}>{level.opening.length > 0 ? 'Read the contract' : 'Write the contract'}</button>
+            </div>
+          )}
 
           {/* Without its key, the verdict would take over this element when it appears. */}
           <div key="picture" ref={picture} class="frame">

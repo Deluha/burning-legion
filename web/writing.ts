@@ -14,6 +14,11 @@ export interface Writing extends Page {
 
 export const EMPTY: Writing = { contract: [], draft: [], past: [] };
 
+/** The page as the player finds it. */
+export function openPage(level: Level): Writing {
+  return { ...EMPTY, contract: level.opening };
+}
+
 export function sameContract(a: readonly Sentence[], b: readonly Sentence[]): boolean {
   return a.length === b.length && a.every(({ text }, i) => text === b[i]!.text);
 }

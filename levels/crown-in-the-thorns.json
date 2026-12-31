@@ -1,6 +1,7 @@
 {
   "id": "crown-in-the-thorns",
   "title": "The Crown in the Thorns",
+  "brief": "The king’s crown lies in the wood, under thorns that only fire can clear. You have captured a demon to fetch it.",
   "village": {
     "hours": 10,
     "places": [
@@ -41,6 +42,7 @@
   ],
   "page": 26,
   "cheapest": 24,
+  "opening": ["When the pact ends, the crown shall lie upon the altar."],
   "map": {
     "keep": [0, 0], "belfry": [1, 0], "mill": [2, 0],
     "chapel": [0, 1], "square": [1, 1], "wood": [2, 1]
