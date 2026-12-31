@@ -2,8 +2,8 @@
 
 *To the Letter* (working title) is a puzzle game about binding demons with contracts. How it works, and why, is in [docs/DESIGN.md](docs/DESIGN.md).
 
-- **Status:** planning finished on 2026-12-23. Nothing is built yet.
-- **Next step:** 1.1
+- **Status:** Milestone 1 is under way. The engine is built and tested, but there is nothing to play yet.
+- **Next step:** 1.2
 
 | Phase | What comes out | Finished when |
 |---|---|---|
@@ -41,7 +41,7 @@ Phases 2 and 3 stay cheap only if Phase 1 makes these choices from the start.
 
 Build the test level from the design document and find out whether the game is fun.
 
-- [ ] **1.1 The engine.** Set up the project, its tests and automatic checks. Build the reference village, its clauses and the exhaustive search. Every event records its cause.
+- [x] **1.1 The engine.** Set up the project, its tests and automatic checks. Build the reference village, its clauses and the exhaustive search. Every event records its cause.
   *Done when* every one-demon row under "Expected results" in the design document comes out the same, the rules those rows can't check have their own tests, and the same input always gives the same plan.
 - [ ] **1.2 Contracts and the prover.** Clauses are built from word tiles and turned into sentences with a word count. Add the prover, the explanation of how each clause was kept, and a command-line tool that checks a level.
   *Done when* the prover finds the 22-word and 24-word answers in the design document, and the tool names the two clauses that clash in the impossible contract.
@@ -169,3 +169,6 @@ Each wave adds three or four demons and about 40 levels. A wave takes several se
 | 2026-12-23 | Save progress on the device from Phase 1, with accounts in Phase 3 | Losing progress on closing the tab would spoil the preview |
 | 2026-12-23 | Write the engine in TypeScript | Fast enough for one demon in tests, and it runs everywhere we need it |
 | 2026-12-23 | Levels leave out the most direct words | In tests this turned the best contract from a list of bans into a cleverer one |
+| 2026-12-31 | Settle ties between plans by a written rule (see "How the search works" in the design document) | Plans then don't depend on how the search is written, so step 5.1 can speed it up without changing any |
+| 2026-12-31 | The engine already runs two demons, slowly | It cost little, and it lets the two-demon results check the rules from the start. Step 5.1 is still needed for speed |
+| 2026-12-31 | Use TypeScript 6, not 7, for now | The linter that guards the engine's rules doesn't support 7 yet |

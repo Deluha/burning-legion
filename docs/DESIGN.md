@@ -125,11 +125,13 @@ These are candidates to choose from, not commitments.
 
 ### How the search works
 
-Time moves in hours. Each hour every demon acts once, then the village answers in a fixed order with no luck involved. The search goes hour by hour, drops any path the moment it breaks a clause, and merges identical situations. At the last hour it ranks the endings by the demon's taste. Among equals it takes the plan with the fewest actions, so every step the player sees matters.
+Time moves in hours. Each hour every demon acts once, then the village answers in a fixed order with no luck involved. The search goes hour by hour, drops any path the moment it breaks a clause, and merges identical situations. At the last hour it ranks the endings by the demon's taste. Among equals it takes the plan with the fewest actions, so every step the player sees matters. Walking counts as an action and waiting doesn't.
+
+If plans still tie, compare them hour by hour. At the first difference, the action that comes first in this list wins: take the crown, set it down, light a fire, put one out, slay, turn, walk, wait. People and places are taken in the level file's order, with the wolf after all people. When there are two demons, the first demon's action is compared before the second's.
 
 ### What it reports
 
-- The verdict, and how many futures were considered. A future is one complete plan, and merged plans still count.
+- The verdict, and how many futures were considered. A future is one complete plan, and merged plans still count. A plan is dropped in the hour in which it breaks a clause, so all plans that are the same up to and including that hour count as one.
 - The plan as a list of events, each with its cause, such as "the wolf killed the ringer" or "the fire spread from the wood to the mill".
 - How each clause was kept: by doing it, because its moment never came, because nobody fitted the description, or because someone else did the deed. The margin notes are written from this.
 - For an impossible contract, the smallest set of clauses that contradict each other.
@@ -142,7 +144,7 @@ The prover finds the cheapest airtight contract a level's words can make. It pro
 
 - The same level, contract and rules version give the same plan on every machine. The engine uses no clock, no randomness and no floating-point numbers.
 - The rules version goes up whenever a change could alter any verdict. Shared links and saved progress record it.
-- Level files and shared links can come from strangers. They are checked on load, and the search stops at a fixed size, so a bad one can't hang the page.
+- Level files and shared links can come from strangers. They are checked on load, and the search stops after a fixed number of situations or tries, so a bad one can't hang the page.
 
 ### Speed
 
@@ -179,6 +181,7 @@ engine/   world rules, contracts, search, prover; knows nothing about browsers
 levels/   level files
 web/      the book: everything players see
 tools/    command line for checking levels
+tests/    tests of all of these
 ```
 
 - **TypeScript** everywhere, because one language then covers the browser, the apps, the server and the checks. Planning showed it is fast enough for one demon.
@@ -226,7 +229,7 @@ The exact rules of the test level, so that step 1.1 can rebuild it and compare r
 2. The wolf acts, unless it has been slain or turned into a sheep. For the wolf, a living person can be human or sheep.
    - In the wood, it stays put unless the wood is burning. Then it flees to the square, and that is all it does this hour.
    - Anywhere else, it kills one living person in its place, the first in the order king, miller, ringer, child.
-   - If no living person is there, it moves instead: to the square, or from the square to wherever the first living person in that order is. If everyone is dead it stays in the square.
+   - If no living person is there, it moves instead: to the square, or from the square to wherever the first living person in that order is. If everyone is dead it stays in the square. (In a village with longer paths, it takes one step towards that person each hour, and goes to the square if everyone is dead.)
 3. Each living person is handled separately. In a burning place, including one that caught fire this hour, a human flees to the square and a sheep dies. Anywhere else, if the bell tolled in an earlier hour and the chapel is neither burning nor burnt, a human walks one step towards the chapel and stays once there. Otherwise people stay where they are: nobody goes home after fleeing, and sheep never walk.
 4. Fires that were already burning before this hour go out and leave the place burnt. New ones keep burning.
 5. At the end of hour 8 the bell tolls, if the ringer is human, in the belfry, and the belfry is neither burning nor burnt.
@@ -346,7 +349,7 @@ Cheapest airtight contract:
 
 #### Rules the results can't check
 
-Getting one of these wrong changed no result in any contract tried, so give each a small test of its own. The last three need two demons and wait for step 5.1.
+Getting one of these wrong changed no result in any contract tried, so give each a small test of its own. The last three need two demons.
 
 - The fire spreads before the wolf acts.
 - Only the burning wood makes the wolf flee. A burning building doesn't.

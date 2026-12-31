@@ -1,6 +1,6 @@
 # To the Letter
 
-*Working title. This project is being planned, and there is nothing to play yet.*
+*Working title. The game is being built, and there is nothing to play yet.*
 
 A puzzle game about binding demons with contracts. The demon obeys every word you write, and it does as much harm as your wording allows.
 
@@ -14,6 +14,17 @@ The plan has three phases: a browser game, then Android and iOS apps, then accou
 
 - [Roadmap](ROADMAP.md): what gets built, in what order, and what comes next
 - [Design](docs/DESIGN.md): how the game works and why
+
+## Working on it
+
+You need [Node](https://nodejs.org/) 22.13 or newer.
+
+```
+npm ci
+npm run check
+```
+
+That checks the types, the code style and every test. The slowest test only runs on GitHub. To run it too, use `CI=1 npm test`.
 
 ## Inspiration and licence
 
