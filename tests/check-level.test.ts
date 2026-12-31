@@ -46,6 +46,12 @@ describe('the level checker', () => {
     expect(status).toBe(1);
   });
 
+  it('fails a level that is wrong about its cheapest contract', () => {
+    const { status, stdout } = runOn('wrong-cheapest', { cheapest: 23 });
+    expect(stdout).toContain('The level file says "cheapest": 23, but it must be 24.');
+    expect(status).toBe(1);
+  });
+
   it('names the two clauses that clash in the impossible contract', () => {
     const { status, stdout } = run(file, ALTAR, 'No roof shall burn.', FOUR);
     expect(stdout).toContain('Impossible: no future keeps every clause.');

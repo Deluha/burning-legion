@@ -22,7 +22,7 @@ Write too little and the contract leaks. Write too much and it becomes impossibl
 4. **Watch.** The demon climbs out of the margin and carries out its plan, hour by hour. Margin notes explain how it kept each clause: "The bell did not toll, so I owed you nothing."
 5. **Amend.** Strike out or add clauses and try again, as often as you like.
 
-After an airtight contract, the game says whether a shorter one exists.
+After an airtight contract, the game says whether a shorter one exists. The level file holds the number of words in the cheapest one, and the level checker proves it.
 
 Early levels open with a contract somebody else already wrote. The first thing a new player does is seal it and watch it go wrong.
 
@@ -197,7 +197,7 @@ tests/    tests of all of these
 - **TypeScript** everywhere, because one language then covers the browser, the apps, the server and the checks. Planning showed it is fast enough for one demon.
 - **Vite** to build, **Vitest** for tests, **Playwright** for tests in a real browser.
 - **Preact** for the interface. It is small, and most web developers already know how it works.
-- **Level files are data, never code.** Each lists the places, paths, people and their routines, the demon and its powers, the length of the pact, what the player holds dear, the word set and the page limit.
+- **Level files are data, never code.** Each lists the places, paths, people and their routines, the demon and its powers, the length of the pact, what the player holds dear, the word set, the page limit, the length of the cheapest airtight contract, and where the picture shows each place.
 
 ## Names and inspiration
 

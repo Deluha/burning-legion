@@ -1,6 +1,6 @@
 # To the Letter
 
-*Working title. The game is being built, and there is nothing to play yet.*
+*Working title. The game is being built. One level can be played on your own computer, plainly drawn.*
 
 A puzzle game about binding demons with contracts. The demon obeys every word you write, and it does as much harm as your wording allows.
 
@@ -24,11 +24,22 @@ npm ci
 npm run check
 ```
 
-That checks the types, the code style and every test. The slowest test only runs on GitHub. To run it too, use `CI=1 npm test`.
+That checks the types, the code style, every test and the build. The slowest test only runs on GitHub. To run it too, use `CI=1 npm test`.
+
+To play, run `npm run dev` and open the address it prints.
+
+After changing anything players see, also test it in a real browser. The first line is only needed once:
+
+```
+npx playwright install chromium
+npm run test:browser
+```
+
+GitHub runs the same tests in WebKit too, which is what every browser on an iPhone is built on.
 
 ## Checking a level
 
-This finds every airtight contract that fits on a level's page, and fails if there is none:
+This finds every airtight contract that fits on a level's page. It fails if there is none, or if the level file is wrong about how many words the cheapest has:
 
 ```
 npm run level -- levels/crown-in-the-thorns.json

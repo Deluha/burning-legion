@@ -28,3 +28,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # One system is enough for these, because the browsers bring everything they need along.
+      - if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: |
+          npx playwright install --with-deps chromium webkit
+          npm run test:browser
