@@ -122,11 +122,17 @@ button:disabled, button[aria-disabled='true'] { color: var(--faint); background:
 .spell { fill: var(--bright); fill-opacity: 0.75; stroke: var(--green); stroke-width: 1.5; }
 @keyframes strike { 0%, 100% { opacity: 0; } 25%, 60% { opacity: 1; } }
 
+/*
+ * Only a story that is playing moves, and only a few times a second, like a hand-drawn film. Some
+ * browsers paint the whole picture again for every change, which would drain a phone.
+ */
 .flicker, .bell, .sails { transform-box: fill-box; }
-.flicker { transform-origin: 50% 100%; animation: flicker 0.5s infinite alternate ease-in-out; }
-.flicker:nth-child(2n) { animation-duration: 0.37s; }
+.flicker { transform-origin: 50% 100%; }
+.lively .flicker { animation: flicker 0.6s infinite alternate steps(2, jump-none); }
+.lively .flicker:nth-child(2n) { animation-direction: alternate-reverse; }
 @keyframes flicker { from { transform: scale(1, 0.92) skewX(-3deg); } to { transform: scale(0.95, 1.08) skewX(3deg); } }
-.sails { transform-origin: 50% 50%; animation: turn 24s infinite linear; }
+.sails { transform-origin: 50% 50%; }
+.lively .sails { animation: turn 24s infinite steps(96); }
 @keyframes turn { to { transform: rotate(360deg); } }
 .bell { transform-origin: 50% 0; }
 .tolling .bell { animation: toll 0.55s 4 alternate ease-in-out; }

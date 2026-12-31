@@ -200,7 +200,7 @@ export function Book({ data }: { data: LevelData }) {
             <Picture
               key={view.showing} level={level} moments={moments} at={view.at} events={story.events}
               hours={level.village.hours} ledge={view.of === 'plan' ? 'empty' : free ? 'awake' : 'asleep'}
-              waiting={playing === 'waiting'}
+              waiting={playing === 'waiting'} lively={playing === 'yes' && inSight}
             />
           </div>
           <Hours moments={moments} at={view.at} last={level.village.hours} playing={playing !== 'no'} onGo={goTo} onPlay={play} />

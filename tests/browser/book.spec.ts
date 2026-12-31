@@ -170,6 +170,16 @@ test('the plan plays by itself once the page has burned, and can be paused and r
   await expect(page.getByText('The start')).toBeVisible();
 });
 
+test('nothing moves unless a story is playing, so that a phone can rest', async ({ page }) => {
+  await page.goto('/');
+  const moving = () => page.evaluate(`document.getAnimations().filter((each) => each.playState === 'running').length`);
+  expect(await moving()).toBe(0);
+  await button(page, 'Watch an ordinary day').click();
+  await expect.poll(moving).toBeGreaterThan(0);
+  await button(page, 'Pause').click();
+  await expect.poll(moving).toBe(0);
+});
+
 test('the burning page is never in the way', async ({ page }) => {
   await page.goto('/');
   await seal(page, 'Your contract leaks');

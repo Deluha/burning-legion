@@ -42,7 +42,9 @@ export function Leaf({ contract, holds, onDone }: { contract: readonly Sentence[
       paper.current!.style.clipPath = `polygon(0 -20px, ${points.join(', ')}, ${width}px -20px)`;
       char!.setAttribute('points', points.join(' ').replaceAll('px', ''));
       flames.forEach((flame, i) => {
-        const x = Math.min(width, i * Math.max(GAP, width / (FLAMES - 1)));
+        const x = i * Math.max(GAP, width / (FLAMES - 1));
+        flame.style.display = x > width + GAP ? 'none' : '';
+        if (x > width + GAP) return;
         const tall = 0.75 + 0.3 * Math.sin(past / 90 + i * 2.1) * Math.sin(past / 170 + i);
         flame.setAttribute('transform', `translate(${x} ${(edge(x) + 8).toFixed(1)}) scale(${i % 2 ? 1 : -1} ${tall.toFixed(2)})`);
       });

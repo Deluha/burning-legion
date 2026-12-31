@@ -47,9 +47,11 @@ export interface PictureProps {
   readonly ledge: 'asleep' | 'awake' | 'empty';
   /** Whether the demon still holds on to the ledge, because the page is in front of it. */
   readonly waiting: boolean;
+  /** Whether the story is playing, so that sails turn and fires flicker. */
+  readonly lively: boolean;
 }
 
-export function Picture({ level, moments, at, events, hours, ledge, waiting }: PictureProps) {
+export function Picture({ level, moments, at, events, hours, ledge, waiting, lively }: PictureProps) {
   const { village: v } = level;
   const moment = moments[at]!;
   const { now, graves } = moment;
@@ -65,7 +67,7 @@ export function Picture({ level, moments, at, events, hours, ledge, waiting }: P
   const crown = whereCrown(level, now, tokens, spots, graves, corners);
 
   return (
-    <svg class={`picture ${waiting ? 'waits' : ''}`} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={inWords(level, now)}>
+    <svg class={`picture ${waiting ? 'waits' : lively ? 'lively' : ''}`} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={inWords(level, now)}>
       <g class="sun" style={{ transform: `translate(${26 + (moment.hour / hours) * 210}px, ${34 - 16 * (moment.hour / hours) * (1 - moment.hour / hours)}px)` }}>
         <path class="rays" d="M0-15V-11M0 15V11M-15 0H-11M15 0H11M-10-11L-8-8M10 11L8 8M10-11L8-8M-10 11L-8 8" />
         <circle r="8" />
