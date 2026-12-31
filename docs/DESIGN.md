@@ -133,12 +133,22 @@ If plans still tie, compare them hour by hour. At the first difference, the acti
 
 - The verdict, and how many futures were considered. A future is one complete plan, and merged plans still count. A plan is dropped in the hour in which it breaks a clause, so all plans that are the same up to and including that hour count as one.
 - The plan as a list of events, each with its cause, such as "the wolf killed the ringer" or "the fire spread from the wood to the mill".
-- How each clause was kept: by doing it, because its moment never came, because nobody fitted the description, or because someone else did the deed. The margin notes are written from this.
-- For an impossible contract, the smallest set of clauses that contradict each other.
+- How each clause was kept, with the events that show it. The margin notes are written from this. There are four ways:
+  - It was obeyed: what it asks for was done, or what it forbids was left undone.
+  - Its moment never came.
+  - The description no longer fitted those it would have been about. The miller became a sheep, the wolf was slain, or "everyone" was nobody.
+  - Someone else did the deed. The demon never entered the mill, but the fire did.
+- For an impossible contract, the smallest set of clauses that contradict each other. If several are equally small, it reports one of them.
 
 ### The prover
 
-The prover finds the cheapest airtight contract a level's words can make. It proposes the cheapest contract that blocks every harmful plan found so far, lets the demon attack it, adds the new plan to the list, and repeats until the demon finds nothing. For the test level this took 51 to 63 searches and about two seconds. Brute-force checks of every shorter contract, in all three prototypes, agreed with its answers.
+The prover finds the cheapest airtight contract a level's words can make. It proposes the cheapest contract that blocks every harmful plan found so far, lets the demon attack it, adds the new plan to the list, and repeats until the demon finds nothing. Brute-force checks of every shorter contract, in all three prototypes, agreed with its answers.
+
+If a proposal is impossible, the prover finds the clauses that clash and never proposes them together again. It also goes on until it has every contract that ties for the cheapest, or on request every airtight contract that fits on the page. For the test level it needs 95 searches for the cheapest and 115 for the whole page, in about three seconds. The prototypes needed 51 to 63 searches.
+
+### Words and sentences
+
+A level file lists its word tiles, such as "the king", "shall not" and "burn". The tiles can make the kinds of sentences listed under "Clauses" below and no others, and a level only offers the sentences it has every tile for. Two things follow from the village instead: the names in the sentences, and which numbers can kneel, from one up to the number of people, but no more than ten. A tile that fits into no sentence is an error in the level file.
 
 ### Promises the engine keeps
 

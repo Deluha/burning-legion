@@ -2,8 +2,8 @@
 
 *To the Letter* (working title) is a puzzle game about binding demons with contracts. How it works, and why, is in [docs/DESIGN.md](docs/DESIGN.md).
 
-- **Status:** Milestone 1 is under way. The engine is built and tested, but there is nothing to play yet.
-- **Next step:** 1.2
+- **Status:** Milestone 1 is under way. The engine and the prover are built and tested, and a command-line tool checks levels. There is nothing to play yet.
+- **Next step:** 1.3
 
 | Phase | What comes out | Finished when |
 |---|---|---|
@@ -43,7 +43,7 @@ Build the test level from the design document and find out whether the game is f
 
 - [x] **1.1 The engine.** Set up the project, its tests and automatic checks. Build the reference village, its clauses and the exhaustive search. Every event records its cause.
   *Done when* every one-demon row under "Expected results" in the design document comes out the same, the rules those rows can't check have their own tests, and the same input always gives the same plan.
-- [ ] **1.2 Contracts and the prover.** Clauses are built from word tiles and turned into sentences with a word count. Add the prover, the explanation of how each clause was kept, and a command-line tool that checks a level.
+- [x] **1.2 Contracts and the prover.** Clauses are built from word tiles and turned into sentences with a word count. Add the prover, the explanation of how each clause was kept, and a command-line tool that checks a level.
   *Done when* the prover finds the 22-word and 24-word answers in the design document, and the tool names the two clauses that clash in the impossible contract.
 - [ ] **1.3 The book, plainly drawn.** The village picture, word tiles, sealing, verdict, undo and "watch an ordinary day". The search runs in the background so the page never freezes.
   *Done when* the level can be finished by touch on a 360-pixel-wide screen, and with only a keyboard on a computer.
@@ -171,4 +171,6 @@ Each wave adds three or four demons and about 40 levels. A wave takes several se
 | 2026-12-23 | Levels leave out the most direct words | In tests this turned the best contract from a list of bans into a cleverer one |
 | 2026-12-31 | Settle ties between plans by a written rule (see "How the search works" in the design document) | Plans then don't depend on how the search is written, so step 5.1 can speed it up without changing any |
 | 2026-12-31 | The engine already runs two demons, slowly | It cost little, and it lets the two-demon results check the rules from the start. Step 5.1 is still needed for speed |
+| 2026-12-31 | Word tiles can only make the kinds of sentences listed in the design document | Free combinations would allow clauses nobody has checked. New kinds can be added later, and then every level is proved again |
+| 2026-12-31 | The test level's page has room for 26 words | The cheapest airtight contract has 24, and the leaky 25-word contract a player is likely to try still has to fit |
 | 2026-12-31 | Use TypeScript 6, not 7, for now | The linter that guards the engine's rules doesn't support 7 yet |

@@ -63,6 +63,11 @@ const RESERVED = [
   'demon', 'wolf', 'crown', 'bell', 'everyone', 'no one', 'nothing', 'nothing living', 'no roof',
 ];
 
+/** Names appear in sentences, so they are lower-case words or numbers that can't be mistaken for others. */
+const NAME = /^[a-z0-9]+([ '-][a-z0-9]+)*$/;
+
+const HARMS = ['death', 'sheep', 'roof', 'crownLost'] as const;
+
 const MAX_PLACES = 30;
 const MAX_PEOPLE = 30;
 const MAX_DEMONS = 3;
@@ -137,14 +142,23 @@ export function compileVillage(data: VillageData): Village {
   wholeNumber(personIds.length, 0, MAX_PEOPLE, 'the number of people');
   const names = [...placeIds, ...personIds];
   names.forEach((name, i) => {
-    check(name !== '' && !RESERVED.includes(name), `"${name}" can't be used as a name`);
+    check(
+      typeof name === 'string' && NAME.test(name) && !RESERVED.includes(name),
+      `"${name}" can't be used as a name`,
+    );
     check(names.indexOf(name) === i, `the name "${name}" is used twice`);
   });
   wholeNumber(data.hours, 1, MAX_HOURS, 'the number of hours');
   // An ordinary day has no demon in it.
   wholeNumber(data.demons.count, 0, MAX_DEMONS, 'the number of demons');
-  for (const [name, value] of Object.entries(data.harm)) {
-    wholeNumber(value, 0, MAX_HARM, `the harm for ${name}`);
+  for (const name of HARMS) wholeNumber(data.harm[name], 0, MAX_HARM, `the harm for ${name}`);
+  for (const name of Object.keys(data.harm)) {
+    check((HARMS as readonly string[]).includes(name), `there is no harm called "${name}"`);
+  }
+  for (const { id, burns = false, roof = false, thorns = false } of data.places) {
+    for (const answer of [burns, roof, thorns]) {
+      check(typeof answer === 'boolean', `"${id}" must say true or false, not "${String(answer)}"`);
+    }
   }
   for (const power of data.demons.powers) {
     check(POWERS.includes(power), `there is no power called "${power}"`);

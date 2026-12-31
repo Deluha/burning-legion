@@ -29,5 +29,15 @@
       "powers": ["carry", "light", "douse", "slay", "turn"]
     },
     "harm": { "death": 10, "sheep": 6, "roof": 5, "crownLost": 20 }
-  }
+  },
+  "words": [
+    "when the pact ends", "when the bell tolls",
+    "the king", "the miller", "the ringer", "the child", "everyone", "four",
+    "the crown", "the bell", "the wolf", "the demon",
+    "the keep", "the mill", "the belfry", "the wood", "the chapel", "no roof",
+    "shall", "shall not",
+    "lie upon the altar", "wear the crown", "kneel in the chapel",
+    "die", "burn", "toll", "leave", "enter"
+  ],
+  "page": 26
 }
