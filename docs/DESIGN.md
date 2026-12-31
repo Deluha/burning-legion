@@ -177,7 +177,7 @@ The finished engine in a container like that, in Chromium, from sealing to the a
 | Test level, the airtight 24-word contract | 0.03 s |
 | Test level, two demons, the airtight 24-word contract | 1.6 s |
 | Test level, two demons, the "mill" contract, stopped at the limit of 1,000,000 situations | 2.8 s |
-| Test level, two demons, a slow impossible contract | 4.6 s |
+| Test level, two demons, a slow impossible contract, with the search for the clash stopped at the limit | 4.6 s |
 
 The page `measure.html` runs these same searches on any device and gives the numbers as text to copy. The game doesn't link to it, and it sends nothing anywhere.
 

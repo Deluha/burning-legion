@@ -34,7 +34,7 @@ export const TRIALS: readonly Trial[] = [
   { name: 'Airtight contract', contract: [KING, FOUR, ROOFS], demons: 1, times: 5 },
   { name: 'Two demons, airtight for one', contract: [KING, FOUR, ROOFS], demons: 2, times: 3 },
   { name: 'Two demons, more than the search allows', contract: [KING, FOUR, MILL], demons: 2, times: 3 },
-  // The slowest found so far. After the search, finding the clauses that clash takes many more.
+  // The slowest found so far: a whole search, and then one for the clash that stops at the limit.
   { name: 'Two demons, impossible contract', contract: [NO_KEEP, NO_CHAPEL, ALTAR], demons: 2, times: 3 },
 ];
 
