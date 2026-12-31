@@ -28,7 +28,7 @@ export type Verdict =
   | 'airtight'
   /** No future keeps every clause. */
   | 'impossible'
-  /** There were more situations than the limit, so nothing is known. */
+  /** The search reached its limit, so nothing is known. */
   | 'too big';
 
 export interface Outcome {
@@ -54,6 +54,12 @@ export interface SearchOptions {
 }
 
 export const DEFAULT_LIMIT = 1_000_000;
+
+/**
+ * Also give up after trying this many hours for each situation the limit allows. Many demons
+ * with many choices can keep a search busy for hours without finding anything new.
+ */
+const TRIES_PER_SITUATION = 50;
 
 /** Counts stop here, which is the largest number that is still exact. */
 export const MOST_FUTURES = Number.MAX_SAFE_INTEGER;
@@ -150,6 +156,7 @@ export function search(
   layer.add(v.start, 1, 0, -1, 0);
   let situations = 1;
   let broken = 0;
+  let triesLeft = limit * TRIES_PER_SITUATION;
   /** For each hour, where every situation came from and what was done to get there. */
   const history: { parent: Int32Array; move: Int32Array }[] = [];
 
@@ -166,7 +173,9 @@ export function search(
   /** Tries every action of this demon and the ones after it, then lets the village answer. */
   const tryAll = (demon: number, cost: number, move: number): void => {
     const now = facing[demon]!;
+    if (triesLeft === 0) return;
     if (demon === v.demons) {
+      triesLeft--;
       copy(now, after);
       answer(v, before, after, hour);
       if (hourBreaks(v, terms, before, after)) broken = addFutures(broken, futures);
@@ -192,7 +201,7 @@ export function search(
       parent = index;
       futures = layer.futures[index]!;
       tryAll(0, layer.cost[index]!, 0);
-      if (situations + next.situations.size > limit) {
+      if (situations + next.situations.size > limit || triesLeft === 0) {
         return {
           rules: RULES_VERSION,
           verdict: 'too big',

@@ -133,14 +133,14 @@ function bitsFor(values: number): number {
 export function compileVillage(data: VillageData): Village {
   const placeIds = data.places.map((place) => place.id);
   const personIds = data.people.map((person) => person.id);
+  wholeNumber(placeIds.length, 1, MAX_PLACES, 'the number of places');
+  wholeNumber(personIds.length, 0, MAX_PEOPLE, 'the number of people');
   const names = [...placeIds, ...personIds];
   names.forEach((name, i) => {
     check(name !== '' && !RESERVED.includes(name), `"${name}" can't be used as a name`);
     check(names.indexOf(name) === i, `the name "${name}" is used twice`);
   });
   wholeNumber(data.hours, 1, MAX_HOURS, 'the number of hours');
-  wholeNumber(placeIds.length, 1, MAX_PLACES, 'the number of places');
-  wholeNumber(personIds.length, 0, MAX_PEOPLE, 'the number of people');
   // An ordinary day has no demon in it.
   wholeNumber(data.demons.count, 0, MAX_DEMONS, 'the number of demons');
   for (const [name, value] of Object.entries(data.harm)) {
@@ -193,6 +193,10 @@ export function compileVillage(data: VillageData): Village {
   const spreads = (data.fireSpreads ?? []).map(({ from, to }) => {
     check(burns[place(from)]! && burns[place(to)]!, `fire can't spread from "${from}" to "${to}"`);
     return { from: place(from), to: place(to) };
+  });
+  spreads.forEach(({ from, to }, i) => {
+    const first = spreads.findIndex((other) => other.from === from && other.to === to);
+    check(first === i, `fire spreads from "${placeIds[from]}" to "${placeIds[to]}" twice`);
   });
   if (data.bell) wholeNumber(data.bell.hour, 1, data.hours, "the bell's hour");
 

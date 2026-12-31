@@ -78,6 +78,10 @@ function bruteForce(v: Village, contract: readonly Clause[]) {
   };
 }
 
+const asLine = (e: VillageEvent, i: number): string =>
+  `${i}. hour ${e.hour}: ${e.subject} ${e.kind}, by ${e.by}${e.demon ?? ''}, ` +
+  `${e.from === undefined ? 'at' : `${e.from} to`} ${e.place}, because ${e.cause ?? 'nothing'}`;
+
 const actionsIn = (plan: Plan): Action[] => plan.flat().filter((action) => action.do !== 'wait');
 
 describe('the search', () => {
@@ -136,6 +140,23 @@ describe('the search', () => {
     expect(futures.allowed).toBeGreaterThan(1_000_000);
   });
 
+  it('gives up after too many tries, however few situations they lead to', () => {
+    // Three demons in a crowd have thousands of choices, but nearly all of them break the contract.
+    const crowd = thornsWith({
+      people: Array.from({ length: 20 }, (_, i) => ({ id: `villager ${i}`, at: 'square' })),
+      crown: { at: 'wood', owner: 'villager 0' },
+      bell: { at: 'belfry', ringer: 'villager 1', hour: 1 },
+      demons: { ...thornsData.demons, count: 3 },
+    });
+    const contract: Clause[] = [
+      { kind: 'spare', who: 'nothing living', from: 'die' },
+      { kind: 'spare', who: 'nothing living', from: 'change' },
+    ];
+    const { verdict, situations } = search(crowd, contract, { limit: 1000 });
+    expect(verdict).toBe('too big');
+    expect(situations).toBeLessThan(1000);
+  });
+
   it('gives up at the limit', () => {
     const { situations } = search(thorns, []);
     expect(search(thorns, [], { limit: situations }).verdict).toBe('leaky');
@@ -160,11 +181,15 @@ describe('the same input always gives the same plan', () => {
     expect({
       rules: RULES_VERSION,
       plan: plan!.map(([action]) => Object.values(action!).join(' ')),
+      events: tell(thorns, plan!).events.map(asLine),
     }).toMatchSnapshot();
   });
 
   it('for a hundred other contracts', () => {
-    const outcomes = someContracts(100, 5).map((contract) => search(thorns, contract));
+    const outcomes = someContracts(100, 5).map((contract) => {
+      const outcome = search(thorns, contract);
+      return { outcome, story: outcome.plan && tell(thorns, outcome.plan) };
+    });
     const digest = createHash('sha256').update(JSON.stringify(outcomes)).digest('hex');
     expect({ rules: RULES_VERSION, digest }).toMatchSnapshot();
   });
@@ -223,6 +248,31 @@ describe('causes', () => {
     expect(why(inBelfry({ do: 'slay', who: 'ringer' }))).toBe('2: ringer dies (demon)');
     expect(why(inBelfry({ do: 'turn', who: 'ringer' }))).toBe('2: ringer becomes a sheep (demon)');
     expect(why(inBelfry({ do: 'light' }))).toBe('2: ringer flees (fire)');
+    // What happens to the ringer afterwards makes no difference.
+    expect(why(inBelfry({ do: 'light' }, { do: 'walk', to: 'square' }, { do: 'slay', who: 'ringer' })))
+      .toBe('2: ringer flees (fire)');
+    expect(why(inBelfry({ do: 'turn', who: 'ringer' }, { do: 'slay', who: 'ringer' })))
+      .toBe('2: ringer becomes a sheep (demon)');
+    // Here the belfry burnt without the ringer ever having to leave.
+    const pair = thornsWith({ demons: { ...thornsData.demons, count: 2 } });
+    const toBelfry: Action = { do: 'walk', to: 'belfry' };
+    expect(chain(pair, [[toBelfry, toBelfry], [{ do: 'light' }, { do: 'douse' }]], 'bell', 'stays silent')[1])
+      .toBe('2: belfry catches fire (demon)');
+  });
+
+  it('say which of two things came last when the king is crowned', () => {
+    const carry = (at: string, king: string): Village => thornsWith({
+      crown: { at, owner: 'king' },
+      people: thornsData.people.map((p) => (p.id === 'king' ? { ...p, at: king } : p)),
+      bell: { ...thornsData.bell!, hour: 1 },
+    });
+    const bring = alone({ do: 'take' }, { do: 'walk', to: 'chapel' }, { do: 'set down' });
+    expect(chain(carry('square', 'chapel'), bring, 'king', 'is crowned')[1])
+      .toBe('3: demon sets crown down (demon)');
+    // He arrives in hour 3, and the crown has been lying there from the start.
+    expect(chain(carry('chapel', 'keep'), [], 'king', 'is crowned')).toEqual([
+      '3: king is crowned (habit)', '3: king walks (bell)', '1: bell tolls (habit)',
+    ]);
   });
 
   it('tell an ordinary day', () => {
@@ -253,6 +303,21 @@ describe('villages that make no sense', () => {
     ['too many demons', { demons: { ...demons, count: 4 } }, /number of demons/],
     ['half an hour', { hours: 9.5 }, /number of hours/],
     ['harm that is a fraction', { harm: { ...thornsData.harm, roof: 0.5 } }, /harm for roof/],
+    ['a bell before the start', { bell: { ...thornsData.bell!, hour: 0 } }, /bell's hour/],
+    ['no hours', { hours: 0 }, /number of hours/],
+    ['a pact that lasts for years', { hours: 49 }, /number of hours/],
+    ['too many places', { places: Array.from({ length: 31 }, (_, i) => ({ id: `p${i}`, links: [] })) }, /number of places/],
+    ['too many people', { people: Array.from({ length: 31 }, (_, i) => ({ id: `p${i}`, at: 'keep' })) }, /number of people/],
+    ['negative harm', { harm: { ...thornsData.harm, death: -1 } }, /harm for death/],
+    ['endless harm', { harm: { ...thornsData.harm, death: 1001 } }, /harm for death/],
+    ['an unknown power', { demons: { ...demons, powers: ['fly' as 'light'] } }, /no power called "fly"/],
+    ['an empty name', { people: [{ id: '', at: 'keep' }] }, /"" can't be used/],
+    ['somebody called demon', { people: [{ id: 'demon', at: 'keep' }] }, /"demon" can't be used/],
+    ['a place linked to itself', { places: places.map((p) => (p.id === 'keep' ? { ...p, links: ['square', 'keep'] } : p)) }, /linked to itself/],
+    ['a link given twice', { places: places.map((p) => (p.id === 'keep' ? { ...p, links: ['square', 'square'] } : p)) }, /twice/],
+    ['thorns that never burn', { places: places.map((p) => (p.id === 'square' ? { ...p, thorns: true } : p)) }, /thorns in "square"/],
+    ['fire that spreads to the square', { fireSpreads: [{ from: 'wood', to: 'square' }] }, /can't spread/],
+    ['fire that spreads twice', { fireSpreads: [{ from: 'wood', to: 'mill' }, { from: 'wood', to: 'mill' }] }, /twice/],
     ['a bell after the end', { bell: { ...thornsData.bell!, hour: 11 } }, /bell's hour/],
   ])('refuses %s', (_, changes, message) => {
     expect(() => thornsWith(changes)).toThrow(VillageError);
@@ -264,7 +329,9 @@ describe('villages that make no sense', () => {
     const bare = compileVillage({ hours, places, square, chapel, people, demons, harm });
     expect(search(bare, []).verdict).toBe('leaky');
     expect(tell(bare, []).situations.at(-1)).toMatchObject({ wolf: null, crown: null, tolled: false });
-    for (const clause of [altar, king, tolls, wolfStays]) {
+    const kneelAtToll: Clause = { kind: 'kneel', who: 'everyone', when: 'bell tolls' };
+    const wolfLives: Clause = { kind: 'spare', who: 'wolf', from: 'die' };
+    for (const clause of [altar, king, tolls, wolfStays, wolfLives, kneelAtToll]) {
       expect(() => search(bare, [clause])).toThrow(ClauseError);
     }
   });
@@ -272,6 +339,7 @@ describe('villages that make no sense', () => {
   it.each<[string, unknown]>([
     ['person', kneel('queen')],
     ['number', kneel(1.5)],
+    ['number of nobody', kneel(0)],
     ['place', noFire('moon')],
     ['kind', { kind: 'nonsense' }],
     ['moment', { kind: 'crown worn', when: 'pigs fly' }],

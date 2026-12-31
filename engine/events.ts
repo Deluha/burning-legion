@@ -51,20 +51,26 @@ export class Recorder {
   readonly fire: (number | null)[];
   /** Number of the event that last moved each person. */
   readonly moved: (number | null)[];
-  /** Number of the event that killed or changed each person. */
-  readonly fate: (number | null)[];
+  /** Number of the first event that left the bell without its ringer. */
+  ringerLost: number | null = null;
   wolfMoved: number | null = null;
   crownSetDown: number | null = null;
   tolled: number | null = null;
+  private readonly bell: Village['bell'];
 
   constructor(v: Village) {
     this.fire = v.placeIds.map(() => null);
     this.moved = v.personIds.map(() => null);
-    this.fate = v.personIds.map(() => null);
+    this.bell = v.bell;
   }
 
   add(event: Omit<VillageEvent, 'hour'>): number {
     return this.events.push({ hour: this.hour, ...event }) - 1;
+  }
+
+  /** Someone at `place` died, changed or fled, so they can no longer do their work there. */
+  lost(person: number, place: number, event: number): void {
+    if (person === this.bell?.ringer && place === this.bell.at) this.ringerLost ??= event;
   }
 }
 

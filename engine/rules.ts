@@ -78,7 +78,7 @@ export function act(
           place,
           cause: null,
         });
-        if (target !== WOLF) rec.fate[target] = event;
+        if (target !== WOLF) rec.lost(target, here, event);
       }
       break;
     }
@@ -131,10 +131,10 @@ export function answer(
         s[v.formCell + 2 * i] = DEAD;
         s[v.atCell + 2 * i] = 0;
         if (rec) {
-          rec.fate[i] = rec.add({
+          rec.lost(i, at, rec.add({
             subject: v.personIds[i]!, kind: 'dies', by: 'fire',
             place: v.placeIds[at]!, cause: rec.fire[at]!,
-          });
+          }));
         }
       } else {
         s[v.atCell + 2 * i] = v.square;
@@ -143,6 +143,7 @@ export function answer(
             subject: v.personIds[i]!, kind: 'flees', by: 'fire',
             place: v.placeIds[v.square]!, from: v.placeIds[at]!, cause: rec.fire[at]!,
           });
+          rec.lost(i, at, rec.moved[i]!);
         }
       }
     } else if (form === WHOLE && called && at !== v.chapel) {
@@ -179,7 +180,7 @@ export function answer(
         rec.tolled = rec.add({ subject: 'bell', kind: 'tolls', by: 'habit', place, cause: null });
       }
     } else if (rec) {
-      const cause = !human ? rec.fate[ringer]! : !present ? rec.moved[ringer]! : rec.fire[at]!;
+      const cause = human && present ? rec.fire[at]! : rec.ringerLost;
       rec.add({ subject: 'bell', kind: 'stays silent', by: 'habit', place, cause });
     }
   }
@@ -222,19 +223,20 @@ function wolfActs(v: Village, s: Int32Array, rec?: Recorder): void {
       s[v.formCell + 2 * i] = DEAD;
       s[v.atCell + 2 * i] = 0;
       if (rec) {
-        rec.fate[i] = rec.add({
+        rec.lost(i, at, rec.add({
           subject: v.personIds[i]!, kind: 'dies', by: 'wolf',
           place: v.placeIds[at]!, cause: rec.wolfMoved,
-        });
+        }));
       }
       return;
     }
     if (nearest < 0) nearest = place;
   }
 
-  // Nobody here. From the square it goes after the first living person, and back otherwise.
-  const goal = at === v.square ? nearest : v.square;
-  if (goal < 0) return;
+  // Nobody here, so it goes one step towards the first living person, wherever they are. In the
+  // test level every way leads through the square.
+  const goal = nearest < 0 ? v.square : nearest;
+  if (at === goal) return;
   const to = v.toward[at]![goal]!;
   s[v.wolfAtCell] = to;
   if (rec) {

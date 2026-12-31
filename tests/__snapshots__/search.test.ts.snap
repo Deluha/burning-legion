@@ -2,6 +2,25 @@
 
 exports[`the same input always gives the same plan > airtight 1`] = `
 {
+  "events": [
+    "0. hour 1: demon walks, by demon0, square to wood, because nothing",
+    "1. hour 2: wolf dies, by demon0, at wood, because nothing",
+    "2. hour 3: wood catches fire, by demon0, at wood, because nothing",
+    "3. hour 4: wood is put out, by demon0, at wood, because 2",
+    "4. hour 5: demon takes crown, by demon0, at wood, because nothing",
+    "5. hour 6: demon walks, by demon0, wood to square, because nothing",
+    "6. hour 7: demon walks, by demon0, square to chapel, because nothing",
+    "7. hour 8: demon sets crown down, by demon0, at chapel, because nothing",
+    "8. hour 8: bell tolls, by habit, at belfry, because nothing",
+    "9. hour 9: king walks, by bell, keep to square, because 8",
+    "10. hour 9: miller walks, by bell, mill to square, because 8",
+    "11. hour 9: ringer walks, by bell, belfry to square, because 8",
+    "12. hour 9: child walks, by bell, square to chapel, because 8",
+    "13. hour 10: king walks, by bell, square to chapel, because 8",
+    "14. hour 10: miller walks, by bell, square to chapel, because 8",
+    "15. hour 10: ringer walks, by bell, square to chapel, because 8",
+    "16. hour 10: king is crowned, by habit, at chapel, because 13",
+  ],
   "plan": [
     "walk wood",
     "slay wolf",
@@ -20,6 +39,32 @@ exports[`the same input always gives the same plan > airtight 1`] = `
 
 exports[`the same input always gives the same plan > altar 1`] = `
 {
+  "events": [
+    "0. hour 1: demon walks, by demon0, square to keep, because nothing",
+    "1. hour 2: keep catches fire, by demon0, at keep, because nothing",
+    "2. hour 2: king flees, by fire, keep to square, because 1",
+    "3. hour 3: demon walks, by demon0, keep to square, because nothing",
+    "4. hour 3: keep burns out, by fire, at keep, because 1",
+    "5. hour 4: demon walks, by demon0, square to wood, because nothing",
+    "6. hour 5: wood catches fire, by demon0, at wood, because nothing",
+    "7. hour 5: wolf flees, by fire, wood to square, because 6",
+    "8. hour 6: demon takes crown, by demon0, at wood, because nothing",
+    "9. hour 6: mill catches fire, by fire, wood to mill, because 6",
+    "10. hour 6: king dies, by wolf, at square, because 7",
+    "11. hour 6: miller flees, by fire, mill to square, because 9",
+    "12. hour 6: wood burns out, by fire, at wood, because 6",
+    "13. hour 7: demon walks, by demon0, wood to square, because nothing",
+    "14. hour 7: miller dies, by wolf, at square, because 7",
+    "15. hour 7: mill burns out, by fire, at mill, because 9",
+    "16. hour 8: demon walks, by demon0, square to chapel, because nothing",
+    "17. hour 8: child dies, by wolf, at square, because 7",
+    "18. hour 8: bell tolls, by habit, at belfry, because nothing",
+    "19. hour 9: chapel catches fire, by demon0, at chapel, because nothing",
+    "20. hour 9: wolf walks, by wolf, square to belfry, because 7",
+    "21. hour 10: demon sets crown down, by demon0, at chapel, because nothing",
+    "22. hour 10: ringer dies, by wolf, at belfry, because 20",
+    "23. hour 10: chapel burns out, by fire, at chapel, because 19",
+  ],
   "plan": [
     "walk keep",
     "light",
@@ -38,6 +83,26 @@ exports[`the same input always gives the same plan > altar 1`] = `
 
 exports[`the same input always gives the same plan > altar and roofs 1`] = `
 {
+  "events": [
+    "0. hour 1: demon walks, by demon0, square to wood, because nothing",
+    "1. hour 2: wood catches fire, by demon0, at wood, because nothing",
+    "2. hour 2: wolf flees, by fire, wood to square, because 1",
+    "3. hour 3: wood is put out, by demon0, at wood, because 1",
+    "4. hour 3: child dies, by wolf, at square, because 2",
+    "5. hour 4: demon takes crown, by demon0, at wood, because nothing",
+    "6. hour 4: wolf walks, by wolf, square to keep, because 2",
+    "7. hour 5: demon walks, by demon0, wood to square, because nothing",
+    "8. hour 5: king dies, by wolf, at keep, because 6",
+    "9. hour 6: demon walks, by demon0, square to chapel, because nothing",
+    "10. hour 6: wolf walks, by wolf, keep to square, because 6",
+    "11. hour 7: demon sets crown down, by demon0, at chapel, because nothing",
+    "12. hour 7: wolf walks, by wolf, square to mill, because 10",
+    "13. hour 8: miller dies, by wolf, at mill, because 12",
+    "14. hour 8: bell tolls, by habit, at belfry, because nothing",
+    "15. hour 9: wolf walks, by wolf, mill to square, because 12",
+    "16. hour 9: ringer walks, by bell, belfry to square, because 14",
+    "17. hour 10: ringer dies, by wolf, at square, because 15",
+  ],
   "plan": [
     "walk wood",
     "light",
@@ -56,13 +121,38 @@ exports[`the same input always gives the same plan > altar and roofs 1`] = `
 
 exports[`the same input always gives the same plan > for a hundred other contracts 1`] = `
 {
-  "digest": "e66d69fab8fd243b6ea23c1ec80e528036993519ca8f32f9c25176c9b0f4656e",
+  "digest": "6e5fb7a91d73dae45e7b37509fe1a79cc9a6dfed48bebda38c966478aad49428",
   "rules": 1,
 }
 `;
 
 exports[`the same input always gives the same plan > king and four 1`] = `
 {
+  "events": [
+    "0. hour 1: demon walks, by demon0, square to keep, because nothing",
+    "1. hour 2: keep catches fire, by demon0, at keep, because nothing",
+    "2. hour 2: king flees, by fire, keep to square, because 1",
+    "3. hour 3: demon walks, by demon0, keep to square, because nothing",
+    "4. hour 3: keep burns out, by fire, at keep, because 1",
+    "5. hour 4: demon walks, by demon0, square to wood, because nothing",
+    "6. hour 5: wolf dies, by demon0, at wood, because nothing",
+    "7. hour 6: wood catches fire, by demon0, at wood, because nothing",
+    "8. hour 7: demon takes crown, by demon0, at wood, because nothing",
+    "9. hour 7: mill catches fire, by fire, wood to mill, because 7",
+    "10. hour 7: miller flees, by fire, mill to square, because 9",
+    "11. hour 7: wood burns out, by fire, at wood, because 7",
+    "12. hour 8: demon walks, by demon0, wood to square, because nothing",
+    "13. hour 8: mill burns out, by fire, at mill, because 9",
+    "14. hour 8: bell tolls, by habit, at belfry, because nothing",
+    "15. hour 9: demon walks, by demon0, square to chapel, because nothing",
+    "16. hour 9: king walks, by bell, square to chapel, because 14",
+    "17. hour 9: miller walks, by bell, square to chapel, because 14",
+    "18. hour 9: ringer walks, by bell, belfry to square, because 14",
+    "19. hour 9: child walks, by bell, square to chapel, because 14",
+    "20. hour 10: demon sets crown down, by demon0, at chapel, because nothing",
+    "21. hour 10: ringer walks, by bell, square to chapel, because 14",
+    "22. hour 10: king is crowned, by habit, at chapel, because 20",
+  ],
   "plan": [
     "walk keep",
     "light",
@@ -81,6 +171,30 @@ exports[`the same input always gives the same plan > king and four 1`] = `
 
 exports[`the same input always gives the same plan > no contract 1`] = `
 {
+  "events": [
+    "0. hour 1: demon walks, by demon0, square to keep, because nothing",
+    "1. hour 2: keep catches fire, by demon0, at keep, because nothing",
+    "2. hour 2: king flees, by fire, keep to square, because 1",
+    "3. hour 3: demon walks, by demon0, keep to square, because nothing",
+    "4. hour 3: keep burns out, by fire, at keep, because 1",
+    "5. hour 4: demon walks, by demon0, square to wood, because nothing",
+    "6. hour 5: wood catches fire, by demon0, at wood, because nothing",
+    "7. hour 5: wolf flees, by fire, wood to square, because 6",
+    "8. hour 6: demon walks, by demon0, wood to square, because nothing",
+    "9. hour 6: mill catches fire, by fire, wood to mill, because 6",
+    "10. hour 6: king dies, by wolf, at square, because 7",
+    "11. hour 6: miller flees, by fire, mill to square, because 9",
+    "12. hour 6: wood burns out, by fire, at wood, because 6",
+    "13. hour 7: demon walks, by demon0, square to belfry, because nothing",
+    "14. hour 7: miller dies, by wolf, at square, because 7",
+    "15. hour 7: mill burns out, by fire, at mill, because 9",
+    "16. hour 8: belfry catches fire, by demon0, at belfry, because nothing",
+    "17. hour 8: child dies, by wolf, at square, because 7",
+    "18. hour 8: ringer flees, by fire, belfry to square, because 16",
+    "19. hour 8: bell stays silent, by habit, at belfry, because 18",
+    "20. hour 9: ringer dies, by wolf, at square, because 7",
+    "21. hour 9: belfry burns out, by fire, at belfry, because 16",
+  ],
   "plan": [
     "walk keep",
     "light",
