@@ -79,6 +79,9 @@ describe('margin notes', () => {
 
   it('lead to the hour in which the last of them knelt', () => {
     expect(noteOf(kneel(4), [])).toMatchObject({ hour: 10 });
+    // Or in which the last human was lost.
+    const plan: Plan = [slay('child'), walk('keep'), slay('king'), walk('square'), walk('mill'), turn('miller'), walk('square'), walk('belfry'), turn('ringer')];
+    expect(noteOf(kneel('everyone'), plan)).toMatchObject({ rule: 3, hour: 9 });
   });
 
   it('do not hide that somebody was turned and killed within the hour', () => {

@@ -23,7 +23,7 @@
   --title: 'Uncial Antiqua', Georgia, 'Times New Roman', serif;
   font: 1.125rem/1.4 var(--hand);
   color: var(--ink);
-  background: #3a2818;
+  background: var(--paper);
   color-scheme: light;
 }
 
@@ -34,11 +34,18 @@ main {
   min-height: 100vh;
   margin: 0 auto;
   padding: 0 0.5rem 2rem;
-  background:
-    radial-gradient(ellipse at 15% 4%, #e9d6a8 0, transparent 22rem),
-    radial-gradient(ellipse at 95% 60%, #ecdcb4 0, transparent 26rem),
-    var(--paper);
-  box-shadow: inset 0 0 2.5rem #b9975a66;
+}
+/*
+ * Old parchment. It is a layer of its own that never changes, and the pages have lines instead of
+ * shadows, because Safari paints large shadows and gradients again for every small change.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  will-change: transform;
+  background: radial-gradient(ellipse at 50% 45%, var(--paper) 45%, #e3cb94 115%);
 }
 header { padding-top: 0.75rem; text-align: center; }
 .running-title { margin: 0; font-style: italic; color: var(--faint); }
@@ -59,7 +66,8 @@ li { margin: 0.35rem 0; }
   background: var(--leaf);
   border: 1px solid var(--faint);
   border-radius: 3px 5px 4px 6px;
-  box-shadow: inset 0 0 0 3px var(--leaf), inset 0 0 0 4px var(--rule), 0 2px 5px #3b261433;
+  outline: 1px solid var(--rule);
+  outline-offset: -5px;
 }
 
 button {
@@ -109,6 +117,8 @@ button:disabled, button[aria-disabled='true'] { color: var(--faint); background:
 .rays, .face { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; }
 .token { transition: transform 0.8s ease-in-out, opacity 0.6s; }
 .token.left { opacity: 0; }
+/* Nobody steps into the place of the dead before the blow has been seen. */
+.deadly .token:not(.left) { transition-delay: 0.5s; }
 .climbs { animation: climb 1s ease-in; }
 .waits .climbs { animation-play-state: paused; }
 @keyframes climb {
@@ -138,8 +148,11 @@ button:disabled, button[aria-disabled='true'] { color: var(--faint); background:
 .tolling .bell { animation: toll 0.55s 4 alternate ease-in-out; }
 @keyframes toll { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
 
-.events { min-height: 5.6rem; margin-top: 0.5rem; }
-.events p { margin: 0.1rem 0; line-height: 1.3; }
+.caption { display: grid; margin-top: 0.5rem; }
+.caption > * { grid-area: 1 / 1; min-width: 0; }
+.caption p { margin: 0.1rem 0; line-height: 1.3; }
+.room { visibility: hidden; font-weight: 600; }
+.room p::before { content: attr(data-line); }
 .events .new { font-weight: 600; }
 .events .past, .gone { color: var(--faint); }
 .gone { font-style: italic; }
@@ -149,7 +162,8 @@ button:disabled, button[aria-disabled='true'] { color: var(--faint); background:
 .hours label { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
 .hours label span { flex: none; min-width: 7rem; font-family: var(--title); color: var(--red); }
 .hours .row { justify-content: space-between; }
-#play { flex: 1; font-weight: 700; }
+/* As wide as its longest label, or the row would break differently when the label changes. */
+#play { flex: 1 1 7.5rem; min-width: 7.5rem; font-weight: 700; }
 input[type='range'] {
   flex: 1 1 8rem;
   min-width: 0;
@@ -189,7 +203,7 @@ tfoot td { font-weight: 700; }
 
 /* The sealed page, while it lies over the village. Nothing under it stops working. */
 .leaf { position: absolute; inset: 0; height: min(100%, 100vh); overflow: hidden; pointer-events: none; }
-.sheet { position: absolute; inset: 0; padding: 1.5rem; font-size: 1.3rem; text-align: center; background: radial-gradient(#fdf7e8 40%, #ecd9ab); box-shadow: inset 0 0 0 6px var(--leaf), inset 0 0 0 8px var(--red); }
+.sheet { position: absolute; inset: 0; padding: 1.5rem; font-size: 1.3rem; text-align: center; background: #f9efd6; outline: 2px solid var(--red); outline-offset: -8px; }
 .sheet-title { margin: 0.5rem 0 1rem; font-family: var(--title); font-size: 1.7rem; color: var(--red); }
 .seal { display: block; width: 7rem; margin: 1.5rem auto; }
 .holds .sheet { animation: set-aside 2.4s forwards; }

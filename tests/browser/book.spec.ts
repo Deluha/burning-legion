@@ -181,6 +181,8 @@ test('nothing moves unless a story is playing, so that a phone can rest', async 
 });
 
 test('the burning page is never in the way', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await seal(page, 'Your contract leaks');
   await expect(page.locator('.leaf.burns')).toHaveCount(1);
@@ -189,6 +191,7 @@ test('the burning page is never in the way', async ({ page }) => {
   await expect(page.locator('.leaf')).toHaveCount(0);
   await page.waitForTimeout(1500);
   await expect(page.getByText('Hour 1 of 10')).toBeVisible();
+  expect(errors).toEqual([]);
 });
 
 test('the demon waits on its ledge until the page is out of the way', async ({ page }) => {
@@ -212,17 +215,24 @@ test('sealing again while the page burns lays down a whole new page', async ({ p
   await expect(page.locator('.leaf .sheet')).not.toHaveAttribute('style', /polygon/);
 });
 
-test('the buttons under the picture never move while the hours go by', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto('/');
-  await button(page, 'Later').click();
-  const top = async () => (await button(page, 'Later').boundingBox())!.y;
-  const before = await top();
-  for (let i = 0; i < 9; i++) {
+for (const size of ['106.25%', '212.5%']) {
+  test(`the buttons under the picture never move while the hours go by (text at ${size})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto('/');
+    await page.addStyleTag({ content: `:root { font-size: ${size} !important; }` });
+    await seal(page, 'Your contract leaks');
     await button(page, 'Later').click();
-    expect(await top()).toBe(before);
-  }
-});
+    const places = () => page.evaluate(`[...document.querySelectorAll('.stage button')].map((each) => {
+      const { x, y } = each.getBoundingClientRect();
+      return [Math.round(x), Math.round(y + scrollY)];
+    })`);
+    const before = await places();
+    for (let i = 0; i < 9; i++) {
+      await button(page, 'Later').click();
+      expect(await places()).toEqual(before);
+    }
+  });
+}
 
 test('a story that is started from below the picture brings it into view', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });

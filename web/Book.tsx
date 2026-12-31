@@ -165,7 +165,7 @@ export function Book({ data }: { data: LevelData }) {
   const showHour = (hour: number): void => {
     goTo(endOfHour(listMoments(plan!.story), hour));
     setView((now) => ({ ...now, of: 'plan' }));
-    stage.current?.scrollIntoView({ block: 'start' });
+    picture.current?.scrollIntoView({ block: 'start' });
     stage.current?.querySelector<HTMLElement>('#hour')?.focus({ preventScroll: true });
   };
 
@@ -204,7 +204,6 @@ export function Book({ data }: { data: LevelData }) {
             />
           </div>
           <Hours moments={moments} at={view.at} last={level.village.hours} playing={playing !== 'no'} onGo={goTo} onPlay={play} />
-          {/* Under the buttons, because it grows and shrinks. */}
           <Caption village={level.village} story={story} moments={moments} at={view.at} live={playing === 'no' || ended} />
           <div class="row stories">
             <button type="button" aria-pressed={view.of === 'ordinary'} onClick={() => watch('ordinary')}>
@@ -217,7 +216,6 @@ export function Book({ data }: { data: LevelData }) {
             )}
             {sealed && sealed.answer.verdict !== 'airtight' && <button type="button" onClick={amend}>Amend the contract</button>}
           </div>
-
           <Ledger village={level.village} now={view.of === 'plan' ? moment.now : null} ended={ended} />
           <details>
             <summary>The whole pact in words</summary>
@@ -396,20 +394,30 @@ function DraftProblem({ level, writing, busy, onWrite }: {
   );
 }
 
-/** What happens in this hour, up to this moment. */
+/** What happens in this hour, up to this moment. Takes as much room as the story's longest hour. */
 function Caption({ village, story, moments, at, live }: {
   village: Village; story: Story; moments: readonly Moment[]; at: number; live: boolean;
 }) {
   const { hour, now, last } = moments[at]!;
   const beats = moments.flatMap((moment, i) => (moment.hour === hour && i <= at ? [{ i, events: moment.events }] : []));
   const lines = beats.flatMap(({ i, events }) => events.map((n) => ({ n, new: i === at, event: story.events[n]! })));
+  const ending = now.demons.length > 0 ? 'The pact ends.' : 'The day ends.';
   return (
-    <div class="events" role="status" aria-live={live ? 'polite' : 'off'}>
-      {hour === 0 && <p>{opening(now)}</p>}
-      {hour > 0 && lines.length === 0 && <p>Hour {hour}: nothing happens.</p>}
-      {lines.map((line) => <p key={line.n} class={line.new ? 'new' : 'past'}>{sentence(describeEvent(line.event, village.demons))}</p>)}
-      {last && <p class="gone">{gone(village, now)}</p>}
-      {at === moments.length - 1 && <p>{now.demons.length > 0 ? 'The pact ends.' : 'The day ends.'}</p>}
+    <div class="caption">
+      <div class="events" role="status" aria-live={live ? 'polite' : 'off'}>
+        {hour === 0 && <p>{opening(now)}</p>}
+        {hour > 0 && lines.length === 0 && <p>Hour {hour}: nothing happens.</p>}
+        {lines.map((line) => <p key={line.n} class={line.new ? 'new' : 'past'}>{sentence(describeEvent(line.event, village.demons))}</p>)}
+        {last && <p class="gone">{gone(village, now)}</p>}
+        {at === moments.length - 1 && <p>{ending}</p>}
+      </div>
+      {/* Every hour, unseen and unheard, one on top of the other. The style sheet writes the text. */}
+      {story.situations.slice(1).map((situation, i, all) => (
+        <div key={i} class="room" aria-hidden="true">
+          {[...linesOf(village, story, i + 1), gone(village, situation), i === all.length - 1 ? ending : '']
+            .filter((line) => line !== '').map((line, n) => <p key={n} data-line={line} />)}
+        </div>
+      ))}
     </div>
   );
 }
@@ -537,12 +545,15 @@ function useStillness(element: { readonly current: HTMLElement | null }): () => 
   };
 }
 
-/** Whether this element is on the screen. A story nobody sees shouldn't run on. */
+/** Whether most of this element is on the screen, or fills most of it. A story nobody sees shouldn't run on. */
 function useInSight(element: { readonly current: Element | null }): boolean {
   const [inSight, setInSight] = useState(true);
   useEffect(() => {
     const picture = element.current!;
-    const observer = new IntersectionObserver((entries) => setInSight(entries.at(-1)!.isIntersecting), { threshold: 0.05 });
+    const observer = new IntersectionObserver((entries) => {
+      const { intersectionRatio, intersectionRect, rootBounds } = entries.at(-1)!;
+      setInSight(intersectionRatio >= 0.5 || intersectionRect.height >= 0.5 * (rootBounds?.height ?? innerHeight));
+    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
     observer.observe(picture);
     return () => observer.disconnect();
   }, []);

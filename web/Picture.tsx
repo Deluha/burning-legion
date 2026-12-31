@@ -10,7 +10,7 @@ import type { Moment } from './performance.ts';
 const COLUMN = 112;
 /** How tall a place is with one row of figures in front of it, and what a second row adds. */
 const ROW = 152;
-const SECOND = 50;
+const SECOND = 60;
 /** The strip of sky above the village, with the ledge the demon sleeps on. */
 const SKY = 46;
 /** Where the feet of the first and second row of figures stand, and how many fit side by side. */
@@ -62,12 +62,13 @@ export function Picture({ level, moments, at, events, hours, ledge, waiting, liv
   // Whoever has just died is still where they stood a moment ago.
   const earlier = at > 0 ? arrange(level, corners, moments[at - 1]!.now) : spots;
   const happened = moment.events.map((n) => events[n]!);
+  const deadly = happened.some(({ kind }) => kind === 'dies');
   const tolls = happened.some(({ kind }) => kind === 'tolls');
   const middle = (place: string): Point => ({ x: corners[place]![0] + COLUMN / 2, y: corners[place]![1] + FEET[0]!, scale: 1 });
   const crown = whereCrown(level, now, tokens, spots, graves, corners);
 
   return (
-    <svg class={`picture ${waiting ? 'waits' : lively ? 'lively' : ''}`} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={inWords(level, now)}>
+    <svg class={`picture ${waiting ? 'waits' : lively ? 'lively' : ''} ${deadly ? 'deadly' : ''}`} viewBox={`-3 0 ${width + 6} ${height}`} role="img" aria-label={inWords(level, now)}>
       <g class="sun" style={{ transform: `translate(${26 + (moment.hour / hours) * 210}px, ${34 - 16 * (moment.hour / hours) * (1 - moment.hour / hours)}px)` }}>
         <path class="rays" d="M0-15V-11M0 15V11M-15 0H-11M15 0H11M-10-11L-8-8M10 11L8 8M10-11L8-8M-10 11L-8 8" />
         <circle r="8" />
@@ -105,7 +106,7 @@ export function Picture({ level, moments, at, events, hours, ledge, waiting, liv
 
       {/* Each keeps its place in the list, or its walk from one place to the next would be cut short. */}
       {tokens.map((token) => {
-        const spot = spots[token.name] ?? (graves[token.name] ? middle(graves[token.name]!) : earlier[token.name]);
+        const spot = spots[token.name] ?? earlier[token.name] ?? (graves[token.name] ? middle(graves[token.name]!) : undefined);
         return spot && (
           <g key={token.name} class={`token ${token.at === null ? 'left' : ''}`} style={{ transform: move(spot) }}>
             <g class={token.who === 'demon' ? 'climbs' : undefined} style={token.who === 'demon' ? climb(spot, width) : undefined}>

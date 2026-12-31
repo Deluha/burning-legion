@@ -48,7 +48,7 @@ export function marginNote(v: Village, clause: Clause, { how, events }: Kept, st
     case 'kneel': {
       const kneeling = people.filter(([, who]) => who.is === 'human' && who.at === chapel).map(([name]) => name);
       const lastly = shown.at(-1)?.hour ?? null;
-      if (how === 'no longer fits') return note('No living human was left, so nobody had to kneel.', 3);
+      if (how === 'no longer fits') return note('No living human was left, so nobody had to kneel.', 3, lastly);
       if (clause.who === 'everyone') {
         const lost = [...those('dead'), ...those('sheep')];
         return lost.length === 0 ? note('Everyone knelt, as you asked.', null, lastly)

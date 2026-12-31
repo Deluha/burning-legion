@@ -2,7 +2,7 @@
  * The sealed contract, laid over the village for a moment. If it failed, it burns away from below
  * in the demon's green fire. If it held, it gets its golden seal.
  */
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Sentence } from '../engine/index.ts';
 import { Tongue, WaxSeal } from './art.tsx';
 
@@ -22,7 +22,8 @@ export function Leaf({ contract, holds, onDone }: { contract: readonly Sentence[
   const done = useRef(onDone);
   done.current = onDone;
 
-  useEffect(() => {
+  // An ordinary effect would be cleaned up too late, and one more flame would look for a page that is gone.
+  useLayoutEffect(() => {
     if (holds) {
       const timer = setTimeout(() => done.current(), HOLD);
       return () => clearTimeout(timer);
