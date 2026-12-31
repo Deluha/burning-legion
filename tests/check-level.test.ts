@@ -91,6 +91,15 @@ describe('the level checker', () => {
     expect(stdout).toMatch(/Hour \d: demon 2 /);
   });
 
+  it('refuses a level without a brief, or whose opening could not stand on the page', () => {
+    const refused = (changes: object, why: string) =>
+      expect(runOn('opening', changes)).toMatchObject({ status: 2, stderr: expect.stringContaining(why) });
+    refused({ brief: ' ' }, 'the level needs a brief');
+    refused({ opening: ['Nothing shall burn.'] }, 'the opening says "Nothing shall burn.", which these words can\'t make');
+    refused({ opening: [FOUR, FOUR] }, 'twice');
+    refused({ opening: [ALTAR], page: 10, cheapest: 10 }, 'the opening has 11 words, but the page only has room for 10');
+  });
+
   it('explains what is wrong with its input', () => {
     expect(run()).toMatchObject({ status: 2, stderr: expect.stringContaining('Usage:') });
     expect(run('levels/nowhere.json')).toMatchObject({ status: 2, stderr: expect.stringContaining("Can't read") });

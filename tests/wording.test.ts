@@ -125,7 +125,7 @@ describe('a level', () => {
     ['has a word nothing goes with', { words: levelData.words.filter((w) => w !== 'toll') }, /"the bell" fits into no clause/],
   ];
   it('can have a page of any length up to the longest', () => {
-    for (const page of [1, 200]) expect(compileLevel({ ...levelData, page }).page).toBe(page);
+    for (const page of [1, 200]) expect(compileLevel({ ...levelData, opening: [], page }).page).toBe(page);
   });
 
   const { harm, people, places } = thornsData;

@@ -28,6 +28,8 @@ That checks the types, the code style, every test and the build. The slowest tes
 
 To play, run `npm run dev` and open the address it prints.
 
+To see how long the demon's search takes on a device, open `measure.html` at the same address.
+
 After changing anything players see, also test it in a real browser. The first line is only needed once:
 
 ```

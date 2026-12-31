@@ -24,7 +24,7 @@ Write too little and the contract leaks. Write too much and it becomes impossibl
 
 After an airtight contract, the game says whether a shorter one exists. The level file holds the number of words in the cheapest one, and the level checker proves it.
 
-Early levels open with a contract somebody else already wrote. The first thing a new player does is seal it and watch it go wrong.
+Early levels open with a contract somebody else already wrote. The first thing a new player does is seal it and watch it go wrong. The test level opens with the first contract in the table below. Above the picture stand two or three sentences that say what the demon is wanted for and how it reads a contract. After the first verdict they are gone.
 
 ## The test level: The Crown in the Thorns
 
@@ -167,6 +167,19 @@ Rough timings of single-threaded JavaScript in a cloud container. The first prot
 | Test level, two demons, the airtight 24-word contract | 6.0 s | 2.5 s |
 | Test level, two demons, the "mill" contract (about 2 million situations) | stopped after 35 s | 8.1 s |
 
+The finished engine in a container like that, in Chromium, from sealing to the answer:
+
+| Search | Time |
+|---|---|
+| Test level, no contract at all | 0.09 s |
+| Test level, the opening contract | 0.09 s |
+| Test level, an impossible contract of three clauses, with the search for the clash | 0.26 s |
+| Test level, the airtight 24-word contract | 0.03 s |
+| Test level, two demons, the airtight 24-word contract | 1.6 s |
+| Test level, two demons, the "mill" contract, stopped at the limit of 1,000,000 situations | 2.8 s |
+
+The page `measure.html` runs these same searches on any device and gives the numbers as text to copy. The game doesn't link to it, and it sends nothing anywhere.
+
 Starting targets are an answer within 1 second on a laptop and 3 seconds on a mid-range phone, with no search larger than 1,000,000 situations. Replace these with real numbers once step 1.5 has measured a phone.
 
 One demon is comfortably fast. Several demons are not, yet. In order, the fixes are:
@@ -200,7 +213,7 @@ tests/    tests of all of these
 - **TypeScript** everywhere, because one language then covers the browser, the apps, the server and the checks. Planning showed it is fast enough for one demon.
 - **Vite** to build, **Vitest** for tests, **Playwright** for tests in a real browser.
 - **Preact** for the interface. It is small, and most web developers already know how it works.
-- **Level files are data, never code.** Each lists the places, paths, people and their routines, the demon and its powers, the length of the pact, what the player holds dear, the word set, the page limit, the length of the cheapest airtight contract, and where the picture shows each place.
+- **Level files are data, never code.** Each lists what the demon is wanted for, the places, paths, people and their routines, the demon and its powers, the length of the pact, what the player holds dear, the word set, the page limit, the length of the cheapest airtight contract, the clauses the page opens with, and where the picture shows each place.
 
 ## Names and inspiration
 

@@ -5,6 +5,7 @@ const KING = ['when the pact ends', 'the king', 'shall', 'wear the crown'];
 const FOUR = ['when the pact ends', 'four', 'shall', 'kneel in the chapel'];
 const ALTAR = ['when the pact ends', 'the crown', 'shall', 'lie upon the altar'];
 const ROOFS = ['no roof', 'shall', 'burn'];
+const OPENING = 'When the pact ends, the crown shall lie upon the altar.';
 const MILL = ['the mill', 'shall not', 'burn'];
 
 const tile = (page: Page, word: string) =>
@@ -20,6 +21,13 @@ async function write(page: Page, ...clauses: string[][]) {
 const goTo = (page: Page, hour: number) => page.getByRole('slider', { name: 'Hour' }).fill(String(hour));
 const picture = (page: Page) => page.getByRole('img');
 
+/** Opens the game and strikes out what somebody else has written. */
+async function openEmpty(page: Page) {
+  await page.goto('/');
+  await button(page, `Strike out: ${OPENING}`).click();
+  await expect(page.locator('#count')).toHaveText('0 of 26 words');
+}
+
 async function seal(page: Page, says: string) {
   await button(page, 'Seal the contract').click();
   await expect(verdict(page)).toHaveText(says);
@@ -30,6 +38,10 @@ test.describe('on a phone 360 pixels wide', () => {
 
   test('the level can be finished by touch', async ({ page }) => {
     await page.goto('/');
+    await button(page, 'Read the contract').tap();
+    await expect(page.getByRole('heading', { name: 'Your contract', exact: true })).toBeInViewport();
+    await page.waitForTimeout(600); // The first half second after the jump doesn't count, in case of a double tap.
+    await button(page, `Strike out: ${OPENING}`).tap();
     for (const word of [KING, FOUR, ROOFS].flat()) await tile(page, word).tap();
     await expect(page.locator('#count')).toHaveText('24 of 26 words');
     await button(page, 'Seal the contract').tap();
@@ -39,7 +51,7 @@ test.describe('on a phone 360 pixels wide', () => {
   });
 
   test('nothing sticks out, and every button is big enough for a finger', async ({ page }) => {
-    await page.goto('/');
+    await openEmpty(page);
     const check = async () => {
       const width = await page.evaluate('document.documentElement.scrollWidth');
       expect(width).toBeLessThanOrEqual(360);
@@ -62,7 +74,7 @@ test.describe('on a phone 360 pixels wide', () => {
 for (const anchoring of ['auto', 'none']) {
   test(`the tiles stay under the finger when a clause is finished (scroll anchoring: ${anchoring})`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
-    await page.goto('/');
+    await openEmpty(page);
     // Not every browser keeps the page still by itself.
     await page.addStyleTag({ content: `* { overflow-anchor: ${anchoring} !important; }` });
     await write(page, ALTAR);
@@ -89,6 +101,10 @@ test('the level can be finished with only a keyboard', async ({ page }) => {
     }
     throw new Error(`Tab never reached "${name}"`);
   };
+  await press('Read the contract');
+  await expect(focused).toHaveText('Your contract');
+  await page.waitForTimeout(600); // The first half second after the jump doesn't count, in case of a double tap.
+  await press(`Strike out: ${OPENING}`);
   // A mistake first, so that striking out and undoing are part of it.
   for (const word of [...MILL, ...KING]) await press(word);
   await press('Undo');
@@ -104,7 +120,7 @@ test('the level can be finished with only a keyboard', async ({ page }) => {
 });
 
 test('a leaky contract shows what the demon did and how it kept each clause', async ({ page }) => {
-  await page.goto('/');
+  await openEmpty(page);
   await write(page, ALTAR, ROOFS);
   await seal(page, 'Your contract leaks');
   await expect(page.locator('.verdict')).toContainText('the most harm: 40.');
@@ -130,8 +146,19 @@ test('a leaky contract shows what the demon did and how it kept each clause', as
   await expect(page.locator('.verdict')).not.toContainText('You have changed it since.');
 });
 
-test('an impossible contract names the clauses that clash', async ({ page }) => {
+test('the page opens with a contract that somebody else wrote, and it goes wrong', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('.brief')).toContainText('You have captured a demon to fetch it.');
+  await expect(page.locator('.clauses')).toContainText(OPENING);
+  await expect(page.locator('#count')).toHaveText('11 of 26 words');
+  await expect(button(page, 'Undo')).toBeDisabled();
+  await seal(page, 'Your contract leaks');
+  await expect(page.locator('.verdict')).toContainText('the most harm: 55.');
+  await expect(page.locator('.brief')).toHaveCount(0);
+});
+
+test('an impossible contract names the clauses that clash', async ({ page }) => {
+  await openEmpty(page);
   await write(page, ROOFS, ALTAR, FOUR);
   await seal(page, 'Your contract is impossible');
   await expect(page.locator('.verdict').getByRole('listitem')).toHaveText([
@@ -146,7 +173,7 @@ test('an impossible contract names the clauses that clash', async ({ page }) => 
 });
 
 test('the plan plays by itself once the page has burned, and can be paused and rewound', async ({ page }) => {
-  await page.goto('/');
+  await openEmpty(page);
   await write(page, ALTAR, ROOFS);
   await seal(page, 'Your contract leaks');
   await expect(page.locator('.leaf.burns')).toHaveCount(1);
@@ -171,7 +198,7 @@ test('the plan plays by itself once the page has burned, and can be paused and r
 });
 
 test('nothing moves unless a story is playing, so that a phone can rest', async ({ page }) => {
-  await page.goto('/');
+  await openEmpty(page);
   const moving = () => page.evaluate(`document.getAnimations().filter((each) => each.playState === 'running').length`);
   expect(await moving()).toBe(0);
   await button(page, 'Watch an ordinary day').click();
@@ -183,7 +210,7 @@ test('nothing moves unless a story is playing, so that a phone can rest', async 
 test('the burning page is never in the way', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await openEmpty(page);
   await seal(page, 'Your contract leaks');
   await expect(page.locator('.leaf.burns')).toHaveCount(1);
   await button(page, 'Later').click();
@@ -195,7 +222,7 @@ test('the burning page is never in the way', async ({ page }) => {
 });
 
 test('the demon waits on its ledge until the page is out of the way', async ({ page }) => {
-  await page.goto('/');
+  await openEmpty(page);
   await seal(page, 'Your contract leaks');
   const climb = () => page.evaluate(`document.querySelector('.climbs').getAnimations()[0]?.playState`);
   expect(await climb()).toBe('paused');
@@ -205,7 +232,7 @@ test('the demon waits on its ledge until the page is out of the way', async ({ p
 
 test('sealing again while the page burns lays down a whole new page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
+  await openEmpty(page);
   await write(page, KING, FOUR);
   await seal(page, 'Your contract leaks');
   await expect(page.locator('.leaf.burns .sheet')).toHaveAttribute('style', /polygon/);
@@ -218,7 +245,7 @@ test('sealing again while the page burns lays down a whole new page', async ({ p
 for (const size of ['106.25%', '212.5%']) {
   test(`the buttons under the picture never move while the hours go by (text at ${size})`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
-    await page.goto('/');
+    await openEmpty(page);
     await page.addStyleTag({ content: `:root { font-size: ${size} !important; }` });
     await seal(page, 'Your contract leaks');
     await button(page, 'Later').click();
@@ -236,7 +263,7 @@ for (const size of ['106.25%', '212.5%']) {
 
 test('a story that is started from below the picture brings it into view', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
-  await page.goto('/');
+  await openEmpty(page);
   const watch = button(page, 'Watch an ordinary day');
   await watch.evaluate((each) => each.scrollIntoView({ block: 'start' }));
   await expect(page.locator('.frame')).not.toBeInViewport({ ratio: 0.5 });
@@ -246,7 +273,7 @@ test('a story that is started from below the picture brings it into view', async
 });
 
 test('nothing green appears until the demon acts', async ({ page }) => {
-  await page.goto('/');
+  await openEmpty(page);
   // Every colour that is painted, in the picture and outside it, whose green clearly outweighs the rest.
   const greens = () => page.evaluate(`[...document.querySelectorAll('body *')].flatMap((each) => {
     const style = getComputedStyle(each);
@@ -267,7 +294,7 @@ test.describe('for someone who asked for less motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
   test('no page burns and nothing starts by itself', async ({ page }) => {
-    await page.goto('/');
+    await openEmpty(page);
     await seal(page, 'Your contract leaks');
     await expect(page.locator('.leaf')).toHaveCount(0);
     await expect(button(page, 'Play')).toBeVisible();
@@ -280,14 +307,14 @@ test.describe('for someone who asked for less motion', () => {
 });
 
 test('an airtight contract that could be shorter says so', async ({ page }) => {
-  await page.goto('/');
+  await openEmpty(page);
   await write(page, KING, FOUR, MILL);
   await seal(page, 'Your contract is airtight');
   await expect(page.getByText('A shorter airtight contract exists.')).toBeVisible();
 });
 
 test('an ordinary day has no demon in it', async ({ page }) => {
-  await page.goto('/');
+  await openEmpty(page);
   await button(page, 'Watch an ordinary day').click();
   await expect(picture(page)).not.toHaveAttribute('aria-label', /demon/);
   await goTo(page, 10);
@@ -299,7 +326,7 @@ test('an ordinary day has no demon in it', async ({ page }) => {
 });
 
 test('a clause that has no room or is there already stays off the page', async ({ page }) => {
-  await page.goto('/');
+  await openEmpty(page);
   await write(page, KING, KING);
   await expect(page.getByRole('alert')).toContainText('says this already');
   await expect(button(page, 'Seal the contract')).toBeDisabled();
@@ -317,7 +344,7 @@ test('the page answers while the demon reads, and the demon can be stopped', asy
     contentType: 'text/javascript',
     body: 'let n = 0; onmessage = () => setInterval(() => postMessage({ considered: ++n * 1000 }), 5);',
   }));
-  await page.goto('/');
+  await openEmpty(page);
   await write(page, ROOFS);
   await button(page, 'Seal the contract').click();
   await expect(page.locator('#reading')).toContainText(/Futures considered: \d+,000/);
@@ -332,7 +359,7 @@ test('the page answers while the demon reads, and the demon can be stopped', asy
 });
 
 test('pressing "Seal" twice by accident still gives a verdict', async ({ page }) => {
-  await page.goto('/');
+  await openEmpty(page);
   // Near the left edge, where "Stop" appears.
   await button(page, 'Seal the contract').dblclick({ position: { x: 20, y: 20 }, delay: 0 });
   await expect(verdict(page)).toHaveText('Your contract leaks');
@@ -342,7 +369,7 @@ test('a demon that breaks down is reported', async ({ page }) => {
   await page.route('**/demon.worker*', (route) => route.fulfill({
     contentType: 'text/javascript', body: 'onmessage = () => { throw new Error("broken"); };',
   }));
-  await page.goto('/');
+  await openEmpty(page);
   await seal(page, 'The demon didn’t answer');
   await expect(button(page, 'Seal the contract')).toBeEnabled();
 });
@@ -357,7 +384,7 @@ test('nothing is loaded from another site, and nothing goes wrong unseen', async
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  await page.goto('/');
+  await openEmpty(page);
   await seal(page, 'Your contract leaks');
   await expect(page.locator('.verdict')).toContainText('75');
   expect(elsewhere).toEqual([]);
