@@ -22,7 +22,7 @@ Write too little and the contract leaks. Write too much and it becomes impossibl
 4. **Watch.** The demon climbs out of the margin and carries out its plan, hour by hour. Margin notes explain how it kept each clause: "The bell did not toll, so I owed you nothing."
 5. **Amend.** Strike out or add clauses and try again, as often as you like.
 
-After an airtight contract, the game says whether a shorter one exists.
+After an airtight contract, the game says whether a shorter one exists. The level file holds the number of words in the cheapest one, and the level checker proves it.
 
 Early levels open with a contract somebody else already wrote. The first thing a new player does is seal it and watch it go wrong.
 
@@ -49,7 +49,7 @@ These are printed at the back of the book, where the player can always see them.
 
 1. **A moment that never comes promises nothing.** "When the bell tolls..." is kept if the bell never tolls.
 2. **A title belongs to whoever fits it at that moment.** A miller who has been turned into a sheep is no longer the miller.
-3. **"Everyone" is kept by an empty room.** "Four" is not.
+3. **"Everyone" means every living human, so an empty room keeps it.** So does a room full of sheep. "Four" is not kept that way.
 4. **A clause about the demon binds only the demon.** "The demon shall slay no one" says nothing about a wolf it lets out.
 5. **If no future keeps every clause, the contract binds nothing.**
 
@@ -197,7 +197,7 @@ tests/    tests of all of these
 - **TypeScript** everywhere, because one language then covers the browser, the apps, the server and the checks. Planning showed it is fast enough for one demon.
 - **Vite** to build, **Vitest** for tests, **Playwright** for tests in a real browser.
 - **Preact** for the interface. It is small, and most web developers already know how it works.
-- **Level files are data, never code.** Each lists the places, paths, people and their routines, the demon and its powers, the length of the pact, what the player holds dear, the word set and the page limit.
+- **Level files are data, never code.** Each lists the places, paths, people and their routines, the demon and its powers, the length of the pact, what the player holds dear, the word set, the page limit, the length of the cheapest airtight contract, and where the picture shows each place.
 
 ## Names and inspiration
 

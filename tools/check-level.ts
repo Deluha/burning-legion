@@ -5,9 +5,8 @@
  */
 import { readFileSync } from 'node:fs';
 import {
-  ClauseError, compileLevel, contractWords, explain, findClash, LevelError, prove, readText,
-  RULES_VERSION, search, tell, VillageError, type Kept, type Level, type Sentence,
-  type VillageEvent,
+  ClauseError, compileLevel, contractWords, describeEvent, describeHow, explain, findClash,
+  LevelError, prove, readText, RULES_VERSION, search, tell, VillageError, type Level, type Sentence,
 } from '../engine/index.ts';
 
 class UsageError extends Error {}
@@ -62,7 +61,10 @@ function checkLevel(level: Level): number {
   }
   if (fitting.contracts.length > 0) {
     console.log(`Proved with ${fitting.searches} searches.`);
-    return 0;
+    const cheapest = contractWords(fitting.contracts[0]!);
+    if (level.cheapest === cheapest) return 0;
+    console.log(`The level file says "cheapest": ${level.cheapest}, but it must be ${cheapest}.`);
+    return 1;
   }
 
   console.log(`No airtight contract fits on the page. Proved with ${fitting.searches} searches.`);
@@ -112,61 +114,19 @@ function tryContract(level: Level, texts: readonly string[]): number {
   const { events } = tell(village, plan);
   console.log(verdict === 'airtight' ? '\nThe shortest plan it allows:' : '\nWhat the demon does:');
   for (const event of events) {
-    const why = event.cause === null ? '' : `, because ${describe(events[event.cause]!, village.demons)}`;
-    console.log(`  Hour ${event.hour}: ${describe(event, village.demons)}${why}.`);
+    const why = event.cause === null ? '' : `, because ${describeEvent(events[event.cause]!, village.demons)}`;
+    console.log(`  Hour ${event.hour}: ${describeEvent(event, village.demons)}${why}.`);
   }
   console.log('\nHow it kept each clause:');
   explain(village, clauses, plan).forEach((kept, i) => {
-    const shown = kept.events.map((n) => `${describe(events[n]!, village.demons)} in hour ${events[n]!.hour}`);
-    console.log(`  ${contract[i]!.text}\n    ${REASONS[kept.how]}${shown.length > 0 ? `: ${shown.join(', ')}` : ''}.`);
+    const shown = kept.events.map((n) => `${describeEvent(events[n]!, village.demons)} in hour ${events[n]!.hour}`);
+    console.log(`  ${contract[i]!.text}\n    ${describeHow(kept.how)}${shown.length > 0 ? `: ${shown.join(', ')}` : ''}.`);
   });
   return 0;
 }
 
-const REASONS: Readonly<Record<Kept['how'], string>> = {
-  obeyed: 'It was obeyed',
-  'never came': 'Its moment never came',
-  'no longer fits': 'The description no longer fitted',
-  'someone else': 'It binds only the demon, and this was not the demon',
-  broken: 'It was broken',
-};
-
 function printContract(contract: readonly Sentence[]): void {
   console.log(`  ${contractWords(contract)} words: ${contract.map(({ text }) => text).join(' ')}`);
-}
-
-function describe(event: VillageEvent, demons: number): string {
-  const { subject, kind, by, place, from } = event;
-  const who = subject === 'demon' && demons > 1 ? `demon ${event.demon! + 1}` : `the ${subject}`;
-  const demon = demons > 1 ? `demon ${(event.demon ?? 0) + 1}` : 'the demon';
-  switch (kind) {
-    case 'walks':
-      return `${who} walks from the ${from} to the ${place}`;
-    case 'flees':
-      return `${who} flees from the ${from} to the ${place}`;
-    case 'takes crown':
-      return `${who} takes the crown in the ${place}`;
-    case 'sets crown down':
-      return `${who} sets the crown down in the ${place}`;
-    case 'is crowned':
-      return `${who} puts on the crown`;
-    case 'catches fire':
-      return by === 'demon' ? `${demon} sets fire to the ${place}` : `the fire spreads from the ${from} to the ${place}`;
-    case 'is put out':
-      return `${demon} puts out the fire in the ${place}`;
-    case 'burns out':
-      return `the fire in the ${place} burns out`;
-    case 'dies':
-      return by === 'demon' ? `${demon} slays ${who} in the ${place}`
-        : by === 'wolf' ? `the wolf kills ${who} in the ${place}`
-        : `${who} dies in the fire in the ${place}`;
-    case 'becomes a sheep':
-      return `${demon} turns ${who} into a sheep in the ${place}`;
-    case 'tolls':
-      return 'the bell tolls';
-    case 'stays silent':
-      return 'the bell stays silent';
-  }
 }
 
 try {

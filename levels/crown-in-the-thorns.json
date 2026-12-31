@@ -39,5 +39,10 @@
     "lie upon the altar", "wear the crown", "kneel in the chapel",
     "die", "burn", "toll", "leave", "enter"
   ],
-  "page": 26
+  "page": 26,
+  "cheapest": 24,
+  "map": {
+    "keep": [0, 0], "belfry": [1, 0], "mill": [2, 0],
+    "chapel": [0, 1], "square": [1, 1], "wood": [2, 1]
+  }
 }

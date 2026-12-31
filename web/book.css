@@ -1,0 +1,87 @@
+/* Brown ink, red headings, gold for victory. Green belongs to the demon. */
+:root {
+  --paper: #f6ecd4;
+  --leaf: #fdf7e8;
+  --ink: #3b2614;
+  --faint: #6b5137;
+  --red: #9c1c12;
+  --gold: #d9a520;
+  --green: #1f7a2e;
+  font: 1.0625rem/1.45 Georgia, 'Times New Roman', serif;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; overflow-wrap: break-word; }
+main { max-width: 70rem; margin: 0 auto; padding: 0 0.75rem 3rem; }
+header { text-align: center; }
+.running-title { margin: 0.75rem 0 0; font-style: italic; color: var(--faint); }
+h1, h2, h3 { color: var(--red); line-height: 1.2; }
+h1 { margin: 0 0 0.75rem; font-size: 1.6rem; }
+h2 { margin: 0 0 0.5rem; font-size: 1.35rem; }
+h3 { margin: 1.25rem 0 0.5rem; font-size: 1.1rem; }
+p { margin: 0.5rem 0; }
+ol, ul { margin: 0.5rem 0; padding-left: 1.5rem; }
+li { margin: 0.35rem 0; }
+
+.pages { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.page { padding: 0.75rem; background: var(--leaf); border: 1px solid var(--faint); border-radius: 3px; }
+
+button {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button[aria-pressed='true'] { color: var(--leaf); background: var(--ink); }
+button:disabled, button[aria-disabled='true'] { color: var(--faint); background: none; border: 2px dashed #b9a585; cursor: default; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.hours { justify-content: space-between; }
+.events { min-height: 6rem; }
+.events p { margin: 0.25rem 0; }
+.gone, .note, .hint { font-style: italic; color: var(--faint); }
+.verdict { margin-bottom: 1.25rem; padding: 0.75rem; border: 3px double var(--red); }
+.verdict h2 { scroll-margin-top: 1rem; }
+#seal { flex: 1; font-weight: bold; color: var(--leaf); background: var(--red); border-color: var(--red); }
+#seal:disabled { color: var(--faint); background: none; border-color: #b9a585; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.25rem 0; text-align: left; border-bottom: 1px solid #cdbb98; }
+th:last-child, td:last-child { width: 4rem; text-align: right; }
+
+.clause { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.clause > span { flex: 1 1 8rem; min-width: 0; }
+.strike { flex: none; }
+.note { margin: 0.1rem 0 0.5rem; }
+.draft { min-height: 2.75rem; padding: 0.5rem; border-bottom: 2px solid var(--ink); font-size: 1.15rem; }
+.tiles { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0 1rem; }
+
+.picture { display: block; width: 100%; max-width: 32rem; height: auto; margin: 0.75rem auto; }
+.picture text { font-size: 15px; fill: var(--ink); }
+.picture .crowd text { font-size: 12px; }
+.picture .name { font-size: 15px; font-weight: bold; text-anchor: middle; }
+.path { stroke: #b9a585; stroke-width: 7; stroke-dasharray: 2 4; }
+.ground { fill: var(--paper); stroke: var(--ink); }
+.burning .ground { stroke-width: 3; }
+.burnt .ground { stroke-dasharray: 5 3; }
+.ink, .soot { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.soot { stroke-width: 4; }
+.flames { fill: #e2571e; stroke: var(--ink); }
+.figure { fill: var(--ink); stroke: var(--ink); }
+.sheep { fill: var(--leaf); stroke-width: 1.5; }
+.demon { fill: var(--green); }
+.gold { fill: var(--gold); stroke: var(--ink); }
+
+@media (min-width: 56rem) {
+  .pages { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr; }
+  .page:first-child { grid-row: 1 / span 2; }
+}

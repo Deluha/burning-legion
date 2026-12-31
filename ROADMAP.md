@@ -2,8 +2,8 @@
 
 *To the Letter* (working title) is a puzzle game about binding demons with contracts. How it works, and why, is in [docs/DESIGN.md](docs/DESIGN.md).
 
-- **Status:** Milestone 1 is under way. The engine and the prover are built and tested, and a command-line tool checks levels. There is nothing to play yet.
-- **Next step:** 1.3
+- **Status:** Milestone 1 is under way. The test level can be played in a browser on your own computer, by touch or with only a keyboard. It is plainly drawn, and it isn't published yet.
+- **Next step:** 1.4
 
 | Phase | What comes out | Finished when |
 |---|---|---|
@@ -45,7 +45,7 @@ Build the test level from the design document and find out whether the game is f
   *Done when* every one-demon row under "Expected results" in the design document comes out the same, the rules those rows can't check have their own tests, and the same input always gives the same plan.
 - [x] **1.2 Contracts and the prover.** Clauses are built from word tiles and turned into sentences with a word count. Add the prover, the explanation of how each clause was kept, and a command-line tool that checks a level.
   *Done when* the prover finds the 22-word and 24-word answers in the design document, and the tool names the two clauses that clash in the impossible contract.
-- [ ] **1.3 The book, plainly drawn.** The village picture, word tiles, sealing, verdict, undo and "watch an ordinary day". The search runs in the background so the page never freezes.
+- [x] **1.3 The book, plainly drawn.** The village picture, word tiles, sealing, verdict, undo and "watch an ordinary day". The search runs in the background so the page never freezes.
   *Done when* the level can be finished by touch on a 360-pixel-wide screen, and with only a keyboard on a computer.
 - [ ] **1.4 The performance.** The plan plays hour by hour and can be rewound. Margin notes explain each clause. A failed page burns away in green fire. Draw the final art for this one level.
   *Done when* this level looks like the finished game.
@@ -174,3 +174,6 @@ Each wave adds three or four demons and about 40 levels. A wave takes several se
 | 2026-12-31 | Word tiles can only make the kinds of sentences listed in the design document | Free combinations would allow clauses nobody has checked. New kinds can be added later, and then every level is proved again |
 | 2026-12-31 | The test level's page has room for 26 words | The cheapest airtight contract has 24, and the leaky 25-word contract a player is likely to try still has to fit |
 | 2026-12-31 | Use TypeScript 6, not 7, for now | The linter that guards the engine's rules doesn't support 7 yet |
+| 2026-12-31 | The level file says how many words its cheapest airtight contract has, and the level checker proves it | Proving it while playing takes about 95 searches, which is slow on a phone and gives the same answer every time |
+| 2026-12-31 | The browser tests are a separate command, `npm run test:browser`, and run in Chromium and WebKit on GitHub | They need a browser to be downloaded, which `npm run check` shouldn't ask of everyone |
+| 2026-12-31 | Rule of reading 3 now says that "everyone" means every living human | The demon already kept it by turning people into sheep, and it may only use readings that are printed. No verdict changes |

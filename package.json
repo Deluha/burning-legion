@@ -9,17 +9,26 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "vitest run",
+    "test:browser": "playwright test",
     "lint": "eslint .",
-    "typecheck": "tsc -p engine && tsc -p .",
+    "typecheck": "tsc -p engine && tsc -p . && tsc -p web",
     "level": "node --experimental-strip-types --disable-warning=ExperimentalWarning tools/check-level.ts",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "typescript": "~6.0",
     "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
   }
 }

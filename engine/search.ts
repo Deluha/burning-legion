@@ -51,6 +51,8 @@ export interface Outcome {
 export interface SearchOptions {
   /** Give up beyond this many situations, so that a bad level can't hang the page. */
   readonly limit?: number;
+  /** Told after every hour how many futures have been considered so far. */
+  readonly onHour?: (considered: number) => void;
 }
 
 export const DEFAULT_LIMIT = 1_000_000;
@@ -216,6 +218,11 @@ export function search(
     situations += size;
     history.push({ parent: next.parent.slice(0, size), move: next.move.slice(0, size) });
     [layer, next] = [next, layer];
+    if (options.onHour) {
+      let considered = broken;
+      for (let i = 0; i < size; i++) considered = addFutures(considered, layer.futures[i]!);
+      options.onHour(considered);
+    }
   }
 
   // Rank the endings. The first of equals wins, because they come in the order that settles ties.
