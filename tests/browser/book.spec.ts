@@ -16,6 +16,10 @@ async function write(page: Page, ...clauses: string[][]) {
   for (const word of clauses.flat()) await tile(page, word).click();
 }
 
+/** Goes to the end of this hour, whatever the story is doing. */
+const goTo = (page: Page, hour: number) => page.getByRole('slider', { name: 'Hour' }).fill(String(hour));
+const picture = (page: Page) => page.getByRole('img');
+
 async function seal(page: Page, says: string) {
   await button(page, 'Seal the contract').click();
   await expect(verdict(page)).toHaveText(says);
@@ -104,11 +108,20 @@ test('a leaky contract shows what the demon did and how it kept each clause', as
   await write(page, ALTAR, ROOFS);
   await seal(page, 'Your contract leaks');
   await expect(page.locator('.verdict')).toContainText('the most harm: 40.');
-  await expect(page.locator('.verdict').getByRole('listitem')).toHaveCount(4);
-  await expect(page.locator('.note')).toHaveCount(2);
+  await expect(page.locator('.note')).toHaveText([
+    'I set the crown on your altar in hour 7, as you asked.', 'Not one roof burned.',
+  ]);
   for (let i = 0; i < 10; i++) await button(page, 'Later').click();
   await expect(page.locator('.gone')).toContainText('Dead: king, miller, ringer, child.');
-  await expect(page.getByRole('img')).toHaveAttribute('aria-label', /chapel: demon, crown|chapel: crown|chapel: demon/);
+  await expect(page.locator('#harm')).toHaveText('40');
+  await expect(page.locator('.lost')).toHaveText(['The king is dead.', 'The miller is dead.', 'The ringer is dead.', 'The child is dead.']);
+  await expect(page.locator('.grave')).toHaveCount(4);
+  await expect(picture(page)).toHaveAttribute('aria-label', /chapel: demon, crown/);
+
+  // A note leads back to the hour it is about.
+  await button(page, 'See hour 7').click();
+  await expect(page.getByText('Hour 7 of 10')).toBeVisible();
+  await expect(page.locator('.events')).toContainText('The demon sets the crown down in the chapel.');
 
   // Amending keeps the last verdict, and says that it belongs to an older contract.
   await button(page, 'Strike out: No roof shall burn.').click();
@@ -126,6 +139,124 @@ test('an impossible contract names the clauses that clash', async ({ page }) => 
     'When the pact ends, four shall kneel in the chapel.',
   ]);
   await expect(button(page, 'Watch the demon')).toHaveCount(0);
+  // The demon marks both, and leaves the clause that isn't to blame alone.
+  await expect(page.locator('.note')).toHaveCount(2);
+  await button(page, 'Amend the contract').click();
+  await expect(page.getByRole('heading', { name: 'Your contract', exact: true })).toBeFocused();
+});
+
+test('the plan plays by itself once the page has burned, and can be paused and rewound', async ({ page }) => {
+  await page.goto('/');
+  await write(page, ALTAR, ROOFS);
+  await seal(page, 'Your contract leaks');
+  await expect(page.locator('.leaf.burns')).toHaveCount(1);
+  await expect(page.locator('.leaf')).toHaveCount(0);
+  await expect(page.getByText('Hour 1 of 10')).toBeVisible();
+  // The demon acts first, and the village answers a moment later.
+  await expect(page.locator('.events')).toContainText('The demon sets fire to the wood.');
+  await expect(page.locator('.events')).not.toContainText('flees');
+  await expect(page.locator('.events')).toContainText('The wolf flees from the wood to the square.');
+  await button(page, 'Pause').click();
+  const paused = await page.locator('.events').innerText();
+  await page.waitForTimeout(1500);
+  expect(await page.locator('.events').innerText()).toBe(paused);
+  await goTo(page, 1);
+  await expect(page.getByText('Hour 1 of 10')).toBeVisible();
+  await expect(picture(page)).toHaveAttribute('aria-label', /square: child\..*wood: wolf, demon, crown/);
+  await goTo(page, 9);
+  await button(page, 'Play').click();
+  await expect(page.getByText('The pact ends.')).toBeVisible();
+  await button(page, 'Play again').click();
+  await expect(page.getByText('The start')).toBeVisible();
+});
+
+test('the burning page is never in the way', async ({ page }) => {
+  await page.goto('/');
+  await seal(page, 'Your contract leaks');
+  await expect(page.locator('.leaf.burns')).toHaveCount(1);
+  await button(page, 'Later').click();
+  await expect(page.getByText('Hour 1 of 10')).toBeVisible();
+  await expect(page.locator('.leaf')).toHaveCount(0);
+  await page.waitForTimeout(1500);
+  await expect(page.getByText('Hour 1 of 10')).toBeVisible();
+});
+
+test('the demon waits on its ledge until the page is out of the way', async ({ page }) => {
+  await page.goto('/');
+  await seal(page, 'Your contract leaks');
+  const climb = () => page.evaluate(`document.querySelector('.climbs').getAnimations()[0]?.playState`);
+  expect(await climb()).toBe('paused');
+  await expect(page.locator('.leaf')).toHaveCount(0);
+  expect(await climb()).not.toBe('paused');
+});
+
+test('sealing again while the page burns lays down a whole new page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await write(page, KING, FOUR);
+  await seal(page, 'Your contract leaks');
+  await expect(page.locator('.leaf.burns .sheet')).toHaveAttribute('style', /polygon/);
+  await write(page, ROOFS);
+  await seal(page, 'Your contract is airtight');
+  await expect(page.locator('.leaf.holds')).toHaveCount(1);
+  await expect(page.locator('.leaf .sheet')).not.toHaveAttribute('style', /polygon/);
+});
+
+test('the buttons under the picture never move while the hours go by', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  await button(page, 'Later').click();
+  const top = async () => (await button(page, 'Later').boundingBox())!.y;
+  const before = await top();
+  for (let i = 0; i < 9; i++) {
+    await button(page, 'Later').click();
+    expect(await top()).toBe(before);
+  }
+});
+
+test('a story that is started from below the picture brings it into view', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/');
+  const watch = button(page, 'Watch an ordinary day');
+  await watch.evaluate((each) => each.scrollIntoView({ block: 'start' }));
+  await expect(page.locator('.frame')).not.toBeInViewport({ ratio: 0.5 });
+  await watch.click();
+  await expect(page.locator('.frame')).toBeInViewport({ ratio: 0.95 });
+  await expect(page.getByText('Hour 1 of 10')).toBeVisible();
+});
+
+test('nothing green appears until the demon acts', async ({ page }) => {
+  await page.goto('/');
+  // Every colour that is painted, in the picture and outside it, whose green clearly outweighs the rest.
+  const greens = () => page.evaluate(`[...document.querySelectorAll('body *')].flatMap((each) => {
+    const style = getComputedStyle(each);
+    return [style.fill, style.stroke, style.color, style.backgroundColor, style.borderLeftColor].filter((colour) => {
+      const [r, g, b] = (colour.match(/[\\d.]+/g) ?? []).map(Number);
+      return g > r + 20 && g > b + 20;
+    });
+  }).length`);
+  expect(await greens()).toBe(0);
+  await button(page, 'Watch an ordinary day').click();
+  await goTo(page, 10);
+  expect(await greens()).toBe(0);
+  await seal(page, 'Your contract leaks');
+  expect(await greens()).toBeGreaterThan(0);
+});
+
+test.describe('for someone who asked for less motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('no page burns and nothing starts by itself', async ({ page }) => {
+    await page.goto('/');
+    await seal(page, 'Your contract leaks');
+    await expect(page.locator('.leaf')).toHaveCount(0);
+    await expect(button(page, 'Play')).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(page.getByText('The start')).toBeVisible();
+    expect(await page.evaluate('document.getAnimations().length')).toBe(0);
+    await button(page, 'Play').click();
+    await expect(page.getByText('Hour 1 of 10')).toBeVisible();
+  });
 });
 
 test('an airtight contract that could be shorter says so', async ({ page }) => {
@@ -138,11 +269,10 @@ test('an airtight contract that could be shorter says so', async ({ page }) => {
 test('an ordinary day has no demon in it', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Watch an ordinary day').click();
-  const picture = page.getByRole('img');
-  await expect(picture).not.toHaveAttribute('aria-label', /demon/);
-  for (let i = 0; i < 10; i++) await button(page, 'Later').click();
-  await expect(picture).toHaveAttribute('aria-label', /chapel: king, miller, ringer, child\./);
-  await expect(picture).not.toHaveAttribute('aria-label', /demon/);
+  await expect(picture(page)).not.toHaveAttribute('aria-label', /demon/);
+  await goTo(page, 10);
+  await expect(picture(page)).toHaveAttribute('aria-label', /chapel: king, miller, ringer, child\./);
+  await expect(picture(page)).not.toHaveAttribute('aria-label', /demon/);
   await expect(button(page, 'Later')).toHaveAttribute('aria-disabled', 'true');
   await button(page, 'Earlier').click();
   await expect(page.getByText('Hour 9 of 10')).toBeVisible();

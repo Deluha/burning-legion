@@ -2,8 +2,8 @@
 
 *To the Letter* (working title) is a puzzle game about binding demons with contracts. How it works, and why, is in [docs/DESIGN.md](docs/DESIGN.md).
 
-- **Status:** Milestone 1 is under way. The test level can be played in a browser on your own computer, by touch or with only a keyboard. It is plainly drawn, and it isn't published yet.
-- **Next step:** 1.4
+- **Status:** Milestone 1 is under way. The test level can be played in a browser on your own computer, by touch or with only a keyboard. It has its final art, and the demon performs its plan. It isn't published yet.
+- **Next step:** 1.5
 
 | Phase | What comes out | Finished when |
 |---|---|---|
@@ -47,7 +47,7 @@ Build the test level from the design document and find out whether the game is f
   *Done when* the prover finds the 22-word and 24-word answers in the design document, and the tool names the two clauses that clash in the impossible contract.
 - [x] **1.3 The book, plainly drawn.** The village picture, word tiles, sealing, verdict, undo and "watch an ordinary day". The search runs in the background so the page never freezes.
   *Done when* the level can be finished by touch on a 360-pixel-wide screen, and with only a keyboard on a computer.
-- [ ] **1.4 The performance.** The plan plays hour by hour and can be rewound. Margin notes explain each clause. A failed page burns away in green fire. Draw the final art for this one level.
+- [x] **1.4 The performance.** The plan plays hour by hour and can be rewound. Margin notes explain each clause. A failed page burns away in green fire. Draw the final art for this one level.
   *Done when* this level looks like the finished game.
 - [ ] **1.5 In front of people.** Publish it with GitHub Pages. Measure the search on a real phone and put the numbers in the design document. **Owner:** watch five people who don't know the game play it, without helping them.
 
@@ -56,7 +56,7 @@ Build the test level from the design document and find out whether the game is f
 ### Milestone 2: Act I and a public preview
 
 - [ ] **2.1 Levels as files.** Levels move into data files. Every file is checked automatically against the four level rules in the design document.
-  *Done when* breaking any one of the four fails the check, with a message a level author can act on.
+  *Done when* breaking any one of the four fails the check, with a message a level author can act on. The check also refuses names too long for the picture and places that can get too crowded for it. Before any level offers the word "change", the book must print that somebody turned and killed within one hour has not changed.
 - [ ] **2.2 Levels 1 to 4.** Each teaches one rule of reading, leading up to the test level, which becomes level 5.
 - [ ] **2.3 Levels 6 to 8.** Idle hands, true names and the finale of the act.
   *Done when* all eight levels pass the checks, and somebody new gets from level 1 through level 5 without help.
@@ -177,3 +177,6 @@ Each wave adds three or four demons and about 40 levels. A wave takes several se
 | 2026-12-31 | The level file says how many words its cheapest airtight contract has, and the level checker proves it | Proving it while playing takes about 95 searches, which is slow on a phone and gives the same answer every time |
 | 2026-12-31 | The browser tests are a separate command, `npm run test:browser`, and run in Chromium and WebKit on GitHub | They need a browser to be downloaded, which `npm run check` shouldn't ask of everyone |
 | 2026-12-31 | Rule of reading 3 now says that "everyone" means every living human | The demon already kept it by turning people into sheep, and it may only use readings that are printed. No verdict changes |
+| 2026-12-31 | The page burns before the plan plays, not after | The fire then opens the view on the village, and it is always on the screen. The contract is copied, so amending it costs nothing |
+| 2026-12-31 | Rule of reading 1 now adds that only the moment itself counts | The demon already took the crown back once the bell had tolled, and it may only use readings that are printed. No verdict changes |
+| 2026-12-31 | The game brings its own two typefaces | Android has no suitable one, and the game loads nothing from other sites. They add about 120 KB |

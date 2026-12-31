@@ -1,6 +1,6 @@
 # To the Letter
 
-*Working title. The game is being built. One level can be played on your own computer, plainly drawn.*
+*Working title. The game is being built. One level can be played on your own computer.*
 
 A puzzle game about binding demons with contracts. The demon obeys every word you write, and it does as much harm as your wording allows.
 
@@ -55,4 +55,4 @@ npm run level -- levels/crown-in-the-thorns.json "The bell shall toll." "No roof
 
 The idea is loosely inspired by the Burning Legion of the Warcraft universe. This is an independent project. It isn't affiliated with or endorsed by Blizzard Entertainment, and the game uses none of Blizzard's names, art or lore.
 
-Released under the [MIT licence](LICENSE).
+Released under the [MIT licence](LICENSE), except for the two typefaces in `web/fonts`. EB Garamond and Uncial Antiqua belong to their authors and come under the [SIL Open Font License](web/public/font-licences.txt).

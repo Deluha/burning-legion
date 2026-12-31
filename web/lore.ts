@@ -3,7 +3,7 @@ import type { Power, Village } from '../engine/index.ts';
 
 /** The demon may only exploit a reading printed here. */
 export const RULES_OF_READING: readonly (readonly [rule: string, example: string])[] = [
-  ['A moment that never comes promises nothing.', '“When the bell tolls…” is kept if the bell never tolls.'],
+  ['A moment that never comes promises nothing.', '“When the bell tolls…” is kept if the bell never tolls. If it does toll, only that moment counts.'],
   ['A title belongs to whoever fits it at that moment.', 'A miller who has been turned into a sheep is no longer the miller.'],
   ['“Everyone” means every living human, so an empty room keeps it.', 'So does a room full of sheep. “Four” is not kept that way.'],
   ['A clause about the demon binds only the demon.', '“The demon shall not enter the mill” says nothing about a fire that spreads there.'],
