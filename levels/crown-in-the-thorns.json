@@ -1,0 +1,33 @@
+{
+  "id": "crown-in-the-thorns",
+  "title": "The Crown in the Thorns",
+  "village": {
+    "hours": 10,
+    "places": [
+      { "id": "square", "links": ["keep", "mill", "belfry", "wood", "chapel"] },
+      { "id": "keep", "links": ["square"], "burns": true, "roof": true },
+      { "id": "mill", "links": ["square"], "burns": true, "roof": true },
+      { "id": "belfry", "links": ["square"], "burns": true, "roof": true },
+      { "id": "wood", "links": ["square"], "burns": true, "thorns": true },
+      { "id": "chapel", "links": ["square"], "burns": true, "roof": true }
+    ],
+    "square": "square",
+    "chapel": "chapel",
+    "people": [
+      { "id": "king", "at": "keep" },
+      { "id": "miller", "at": "mill" },
+      { "id": "ringer", "at": "belfry" },
+      { "id": "child", "at": "square" }
+    ],
+    "fireSpreads": [{ "from": "wood", "to": "mill" }],
+    "wolf": { "den": "wood" },
+    "crown": { "at": "wood", "owner": "king" },
+    "bell": { "at": "belfry", "ringer": "ringer", "hour": 8 },
+    "demons": {
+      "count": 1,
+      "at": "square",
+      "powers": ["carry", "light", "douse", "slay", "turn"]
+    },
+    "harm": { "death": 10, "sheep": 6, "roof": 5, "crownLost": 20 }
+  }
+}

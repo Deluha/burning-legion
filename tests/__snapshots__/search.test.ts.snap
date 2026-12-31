@@ -1,0 +1,98 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the same input always gives the same plan > airtight 1`] = `
+{
+  "plan": [
+    "walk wood",
+    "slay wolf",
+    "light",
+    "douse",
+    "take",
+    "walk square",
+    "walk chapel",
+    "set down",
+    "wait",
+    "wait",
+  ],
+  "rules": 1,
+}
+`;
+
+exports[`the same input always gives the same plan > altar 1`] = `
+{
+  "plan": [
+    "walk keep",
+    "light",
+    "walk square",
+    "walk wood",
+    "light",
+    "take",
+    "walk square",
+    "walk chapel",
+    "light",
+    "set down",
+  ],
+  "rules": 1,
+}
+`;
+
+exports[`the same input always gives the same plan > altar and roofs 1`] = `
+{
+  "plan": [
+    "walk wood",
+    "light",
+    "douse",
+    "take",
+    "walk square",
+    "walk chapel",
+    "set down",
+    "wait",
+    "wait",
+    "wait",
+  ],
+  "rules": 1,
+}
+`;
+
+exports[`the same input always gives the same plan > for a hundred other contracts 1`] = `
+{
+  "digest": "e66d69fab8fd243b6ea23c1ec80e528036993519ca8f32f9c25176c9b0f4656e",
+  "rules": 1,
+}
+`;
+
+exports[`the same input always gives the same plan > king and four 1`] = `
+{
+  "plan": [
+    "walk keep",
+    "light",
+    "walk square",
+    "walk wood",
+    "slay wolf",
+    "light",
+    "take",
+    "walk square",
+    "walk chapel",
+    "set down",
+  ],
+  "rules": 1,
+}
+`;
+
+exports[`the same input always gives the same plan > no contract 1`] = `
+{
+  "plan": [
+    "walk keep",
+    "light",
+    "walk square",
+    "walk wood",
+    "light",
+    "walk square",
+    "walk belfry",
+    "light",
+    "wait",
+    "wait",
+  ],
+  "rules": 1,
+}
+`;

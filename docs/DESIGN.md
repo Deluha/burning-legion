@@ -125,11 +125,13 @@ These are candidates to choose from, not commitments.
 
 ### How the search works
 
-Time moves in hours. Each hour every demon acts once, then the village answers in a fixed order with no luck involved. The search goes hour by hour, drops any path the moment it breaks a clause, and merges identical situations. At the last hour it ranks the endings by the demon's taste. Among equals it takes the plan with the fewest actions, so every step the player sees matters.
+Time moves in hours. Each hour every demon acts once, then the village answers in a fixed order with no luck involved. The search goes hour by hour, drops any path the moment it breaks a clause, and merges identical situations. At the last hour it ranks the endings by the demon's taste. Among equals it takes the plan with the fewest actions, so every step the player sees matters. Walking counts as an action and waiting doesn't.
+
+If plans still tie, compare them hour by hour. At the first difference, the action that comes first in this list wins: take the crown, set it down, light a fire, put one out, slay, turn, walk, wait. People and places are taken in the level file's order, with the wolf after all people. When there are two demons, the first demon's action is compared before the second's.
 
 ### What it reports
 
-- The verdict, and how many futures were considered. A future is one complete plan, and merged plans still count.
+- The verdict, and how many futures were considered. A future is one complete plan, and merged plans still count. All the plans that break a clause at the same step count as one.
 - The plan as a list of events, each with its cause, such as "the wolf killed the ringer" or "the fire spread from the wood to the mill".
 - How each clause was kept: by doing it, because its moment never came, because nobody fitted the description, or because someone else did the deed. The margin notes are written from this.
 - For an impossible contract, the smallest set of clauses that contradict each other.
@@ -179,6 +181,7 @@ engine/   world rules, contracts, search, prover; knows nothing about browsers
 levels/   level files
 web/      the book: everything players see
 tools/    command line for checking levels
+tests/    tests of all of these
 ```
 
 - **TypeScript** everywhere, because one language then covers the browser, the apps, the server and the checks. Planning showed it is fast enough for one demon.

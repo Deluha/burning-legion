@@ -16,4 +16,4 @@
 
 - Take the first unticked step in `ROADMAP.md`. Don't start Milestone 2 until the owner confirms the result of the playtest in step 1.5.
 - Steps marked **Owner** need the owner. Ask instead of working around them.
-- Before ending a session, run the tests, tick finished steps, update the status and next step, and log any changed decision.
+- Before ending a session, run the tests with `npm run check`, tick finished steps, update the status and next step, and log any changed decision.
