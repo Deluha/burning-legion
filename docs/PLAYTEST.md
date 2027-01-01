@@ -19,7 +19,7 @@ After that, every change that reaches main is published by itself.
 2. Type in the model, press "Start measuring", and leave the page open with the screen on until it says "Done."
 3. Copy the numbers and send them to the dev session. If the page crashes or never finishes, say so and send what it showed. That is a result too.
 
-A second phone of the other kind (Android or iPhone) is welcome.
+One very fast phone has been measured. What is missing is an ordinary one, so you could ask someone from the playtest to measure theirs once they have finished playing. An iPhone is welcome too.
 
 ## Watch five people
 

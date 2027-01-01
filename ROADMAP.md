@@ -2,8 +2,8 @@
 
 *To the Letter* (working title) is a puzzle game about binding demons with contracts. How it works, and why, is in [docs/DESIGN.md](docs/DESIGN.md).
 
-- **Status:** Milestone 1 is under way. The test level can be played in a browser on your own computer, by touch or with only a keyboard. It has its final art, and the demon performs its plan. The page that measures a phone and the workflow that publishes the game are ready.
-- **Next step:** 1.5, which now waits for the **owner**: switch GitHub Pages on, measure a phone and hold the playtest. [docs/PLAYTEST.md](docs/PLAYTEST.md) says how.
+- **Status:** Milestone 1 is under way. The test level can be played in a browser on your own computer, by touch or with only a keyboard. It has its final art, and the demon performs its plan. It is published at <https://deluha.github.io/burning-legion/>. The search is fast on a very fast phone, but no ordinary phone has been measured yet.
+- **Next step:** 1.5, which now waits for the **owner**: hold the playtest, and measure an ordinary phone if one is at hand. [docs/PLAYTEST.md](docs/PLAYTEST.md) says how.
 
 | Phase | What comes out | Finished when |
 |---|---|---|
@@ -80,7 +80,7 @@ Build the test level from the design document and find out whether the game is f
 ### Milestone 5: Many Hands
 
 - [ ] **5.1 Several demons, fast enough.** Work through the list of speed fixes in the design document.
-  *Done when* the two-demon results in the design document come out the same, within the speed targets, on a real phone. The two-demon rules those results can't check have their own tests.
+  *Done when* the two-demon results in the design document come out the same, within the speed targets, on an ordinary phone. The two-demon rules those results can't check have their own tests.
 - [ ] **5.2 Many Hands**, with five levels including the finale of the game.
 
 ### Milestone 6: version 1.0
@@ -182,3 +182,4 @@ Each wave adds three or four demons and about 40 levels. A wave takes several se
 | 2026-12-31 | The game brings its own two typefaces | Android has no suitable one, and the game loads nothing from other sites. They add about 120 KB |
 | 2026-12-31 | The test level opens with the 11-word contract that somebody else wrote, below a brief of a few sentences | The design wanted this for early levels, and in the playtest this is the first level anyone sees. Nothing else said what the player is there for |
 | 2026-12-31 | A page of its own measures the search on a phone | It asks the demon in the same way as the game does, and the owner can send the numbers without any tools |
+| 2027-01-01 | Keep the speed targets and the search limit for now | The first phone measured is faster than our test computer, so it can't show what an ordinary phone manages. One demon is fast enough either way |

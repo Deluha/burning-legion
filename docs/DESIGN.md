@@ -167,21 +167,23 @@ Rough timings of single-threaded JavaScript in a cloud container. The first prot
 | Test level, two demons, the airtight 24-word contract | 6.0 s | 2.5 s |
 | Test level, two demons, the "mill" contract (about 2 million situations) | stopped after 35 s | 8.1 s |
 
-The finished engine in a container like that, in Chromium, from sealing to the answer:
+The finished engine, from sealing to the answer, both in Chrome's engine. These are the usual times. The phone is a very fast Android phone made for gaming, measured on 2027-01-01.
 
-| Search | Time |
-|---|---|
-| Test level, no contract at all | 0.09 s |
-| Test level, the opening contract | 0.09 s |
-| Test level, a slow impossible contract, with the search for the clauses that clash | 0.4 s |
-| Test level, the airtight 24-word contract | 0.03 s |
-| Test level, two demons, the airtight 24-word contract | 1.6 s |
-| Test level, two demons, the "mill" contract, stopped at the limit of 1,000,000 situations | 2.8 s |
-| Test level, two demons, a slow impossible contract, with the search for the clash stopped at the limit | 4.6 s |
+| Search | Container | Fast phone |
+|---|---|---|
+| Test level, no contract at all | 0.09 s | 0.06 s |
+| Test level, the opening contract | 0.08 s | 0.06 s |
+| Test level, a slow impossible contract, with the search for the clauses that clash | 0.38 s | 0.18 s |
+| Test level, the airtight 24-word contract | 0.03 s | 0.03 s |
+| Test level, two demons, the airtight 24-word contract | 1.6 s | 0.65 s |
+| Test level, two demons, the "mill" contract, stopped at the limit of 1,000,000 situations | 2.8 s | 1.25 s |
+| Test level, two demons, a slow impossible contract, with the search for the clash stopped at the limit | 4.6 s | 2.0 s |
+
+The very first search on the phone took 0.62 s, probably because the browser was still loading and preparing the code.
 
 The page `measure.html` runs these same searches on any device and gives the numbers as text to copy. The game doesn't link to it, and it sends nothing anywhere.
 
-Starting targets are an answer within 1 second on a laptop and 3 seconds on a mid-range phone, with no search larger than 1,000,000 situations. Replace these with real numbers once step 1.5 has measured a phone.
+The targets are an answer within 1 second on a laptop and 3 seconds on a mid-range phone, with no search larger than 1,000,000 situations. One demon stays well within them. The fast phone says little about a mid-range one, which could well be three or more times slower. Two demons would then miss the target, so measure an ordinary phone before step 5.1 settles the limits.
 
 One demon is comfortably fast. Several demons are not, yet. In order, the fixes are:
 
