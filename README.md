@@ -1,6 +1,6 @@
 # To the Letter
 
-*Working title. The game is being built. One level can be played on your own computer.*
+*Working title. The game is being built. [One level can be played now.](https://deluha.github.io/burning-legion/)*
 
 A puzzle game about binding demons with contracts. The demon obeys every word you write, and it does as much harm as your wording allows.
 

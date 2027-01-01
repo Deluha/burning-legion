@@ -19,7 +19,7 @@ After that, every change that reaches main is published by itself.
 2. Type in the model, press "Start measuring", and leave the page open with the screen on until it says "Done."
 3. Copy the numbers and send them to the dev session. If the page crashes or never finishes, say so and send what it showed. That is a result too.
 
-A second phone of the other kind (Android or iPhone) is welcome.
+Done on 2027-01-01 with two Android phones. The numbers are in the [design document](DESIGN.md#speed). An iPhone or a cheap phone is still welcome, for example from someone who has finished the playtest.
 
 ## Watch five people
 
